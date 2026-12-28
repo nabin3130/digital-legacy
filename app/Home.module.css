@@ -235,3 +235,33 @@
   .savedBar { align-items: center; }
   .progress li { font-size: 12px; }
 }
+
+/* Phase 1: search-first home. Keep the original brand illustration and journey logic. */
+.hero{min-height:0;padding:52px 0 48px}
+.heroGrid{grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);gap:40px}
+.hero .heroContent{padding:0}
+.hero h1,.hero .heroTitle{max-width:24em;font-size:clamp(32px,4vw,52px);line-height:1.18}
+.hero .heroContent>p:not(.kicker){margin-top:16px;font-size:16px}
+.hero .lightCanvas{width:min(100%,300px)}
+.heroSearch{max-width:630px;margin-top:24px}
+.heroSearch label{font-weight:650;color:#254e40;font-size:13px}
+.heroSearch>div{min-height:52px;padding:0 12px;border:1px solid #a9bdb1;background:#fff;border-radius:10px;gap:10px}
+.heroSearch>div:focus-within{outline:2px solid #1f5a49;outline-offset:2px}
+.heroSearch input{min-width:0;font-size:16px}
+.heroSearch button{padding:0 10px}
+.popularServices{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
+.popularServices a{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#254e40;font-weight:650}
+.popularServices a:hover{text-decoration:underline;text-underline-offset:3px}
+.popularServices img{width:19px;height:19px;object-fit:contain}
+.entryHeading{text-align:center;font-size:clamp(22px,2.6vw,29px);margin:0 0 18px;letter-spacing:-.035em}
+.entryPaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.entryPaths button{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;min-height:102px;padding:20px 24px;border:1px solid #b6c8bd;border-radius:12px;background:#edf3ef;color:#173a30;cursor:pointer}
+.entryPaths button:hover{background:#dcede5;border-color:#1f5a49}
+.entryPaths strong{display:block;font-size:22px;line-height:1.3}
+.entryPaths small{display:block;margin-top:5px;color:#4e5a54;font-size:14px;line-height:1.5}
+.unsureLink{min-height:44px;margin:12px auto 0;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:#1f5a49;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.unsureLink svg{width:16px;height:16px}
+.entryPaths button:focus-visible,.unsureLink:focus-visible,.popularServices a:focus-visible{outline:2px solid #1f5a49;outline-offset:3px}
+.start .privacyNote{text-align:center;margin-top:10px}
+@media(max-width:900px){.hero{padding:36px 0 30px}.heroGrid{grid-template-columns:1fr;gap:0}.hero .lightCanvas{display:none}.heroSearch{max-width:none}}
+@media(max-width:640px){.hero{padding:28px 0 20px}.hero h1,.hero .heroTitle{font-size:clamp(26px,7vw,32px);max-width:none;text-wrap:pretty}.heroSoft{display:none}.hero .heroContent>p:not(.kicker){font-size:14px;line-height:1.55;margin-top:10px}.heroSearch{margin-top:18px}.popularServices{gap:0 12px;margin-top:8px}.popularServices a{font-size:12px}.start{padding:22px 0 32px}.entryHeading{text-align:left;font-size:22px;margin-bottom:12px}.entryPaths{grid-template-columns:1fr;gap:9px}.entryPaths button{min-height:76px;padding:12px 16px}.entryPaths strong{font-size:18px}.entryPaths small{font-size:13px}.start .privacyNote{text-align:left}.unsureLink{margin-top:8px}}
