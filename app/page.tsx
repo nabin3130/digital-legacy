@@ -1,7 +1,7 @@
 "use client";
 import {FormEvent,useMemo} from "react";
 import Link from "next/link";
-import { matchesServiceQuery } from "@/lib/hangul-search";
+import { filterServices, getServices } from "@/lib/service-catalog";
 import {useRouter} from "next/navigation";
 import styles from "./Home.module.css";
 import {goalsByAudience,isGoalAvailable,shouldShowService,type Audience,type Goal,type Support} from "@/lib/scenario-rules";
@@ -13,15 +13,7 @@ import { useCompositionSearch } from "@/components/useCompositionSearch";
 import HomeWizardStage from "@/components/HomeWizardStage";
 import { useHomeJourney } from "@/components/useHomeJourney";
 import { companyJourneyHref } from "@/lib/home-journey";
-const services=[
-{name:"카카오",slug:"kakao",logo:"/logos/kakao.webp",keywords:["카카오","kakao","카카오톡"],records:"카카오톡과 카카오 서비스",support:{delete:"지원",download:"조건부 지원",memorial:"지원"}},
-{name:"네이버",slug:"naver",logo:"/logos/naver.svg",keywords:["네이버","naver","블로그","mybox"],records:"블로그, 메일, 마이박스",support:{delete:"지원",download:"조건부 지원",memorial:"지원하지 않음"}},
-{name:"삼성",slug:"samsung",logo:"/logos/samsung.svg",keywords:["삼성","samsung","갤럭시"],records:"삼성 클라우드, 연락처, 노트",support:{delete:"확인 필요",download:"조건부 지원",memorial:"지원하지 않음"}},
-{name:"구글",slug:"google",logo:"/logos/google.svg",keywords:["구글","google","지메일","gmail","유튜브"],records:"구글 포토, 지메일, 드라이브",support:{delete:"지원",download:"조건부 지원",memorial:"지원하지 않음"}},
-{name:"애플",slug:"apple",logo:"/logos/apple.svg",keywords:["애플","apple","아이클라우드","icloud"],records:"아이클라우드 사진과 파일",support:{delete:"지원",download:"조건부 지원",memorial:"지원하지 않음"}},
-{name:"메타",slug:"meta",logo:"/logos/meta.svg",keywords:["메타","meta","페이스북"],records:"페이스북 게시물, 사진, 메시지",support:{delete:"지원",download:"조건부 지원",memorial:"지원"}},
-{name:"인스타그램",slug:"instagram",logo:"/logos/instagram.webp",keywords:["인스타그램","instagram","인스타"],records:"사진, 동영상, 댓글, 계정 정보",support:{delete:"지원",download:"조건부 지원",memorial:"지원"}},
-{name:"엑스",slug:"x",logo:"/logos/x.svg",keywords:["x","트위터","twitter","엑스"],records:"게시물, 미디어, 계정 정보",support:{delete:"지원",download:"지원",memorial:"지원하지 않음"}}] as const;
+const services = getServices("ko");
 const audiences=[{id:"mine" as const,title:"내 계정을 미리 준비하고 있어요",description:"내 기록을 누구에게 어떻게 남길지 정하고 싶어요."},{id:"deceased" as const,title:"돌아가신 가족의 계정을 정리하고 있어요",description:"계정, 사진과 게시물을 안전하게 정리해야 해요."},{id:"unsure" as const,title:"무엇부터 해야 할지 모르겠어요",description:"세 가지 방법의 차이부터 차근히 안내해 드려요."}];
 const goals=[{id:"download" as const,title:"사진·게시물·데이터 다운로드",description:"회사 정책에 따라 기록의 사본을 요청하거나 내려받아요."},{id:"delete" as const,title:"계정 삭제·해지",description:"계정이나 이용 중인 서비스를 안전하게 종료해요."},{id:"memorial" as const,title:"추모 계정 전환",description:"고인의 온라인 공간을 추모 상태로 보존해요."}];
 const unsureResults=[
@@ -34,10 +26,10 @@ const {audience,goal,showSafeGuide,step,scrollOnChange,chooseAudience:selectAudi
 const quickSearch=useCompositionSearch();const serviceSearch=useCompositionSearch();const quickQuery=quickSearch.query;const serviceQuery=serviceSearch.query;const setServiceQuery=serviceSearch.reset;
 function chooseAudience(next:Audience){setServiceQuery("");selectAudience(next)}
 function chooseGoal(next:Goal){setServiceQuery("");selectGoal(next)}
-const filtered=useMemo(()=>{const q=serviceQuery.trim().toLowerCase();return services.filter(s=>matchesServiceQuery(q,s.keywords))},[serviceQuery]);
+const filtered=useMemo(()=>{const q=serviceQuery.trim().toLowerCase();return filterServices(services,q)},[serviceQuery]);
 const availableGoals=useMemo(()=>audience?goals.filter(item=>goalsByAudience[audience].includes(item.id)):goals,[audience]);
 const ordered=useMemo(()=>{const available=goal?filtered.filter(service=>shouldShowService(goal,service.support[goal] as Support)):filtered;return goal?[...available].sort((a,b)=>rank(a.support[goal] as Support)-rank(b.support[goal] as Support)):available},[filtered,goal]);
-function submit(e:FormEvent){e.preventDefault();if(quickSearch.isComposing())return;const q=quickQuery.trim().toLowerCase();if(!q){router.push("/services");return}const matches=services.filter(s=>matchesServiceQuery(q,s.keywords));if(matches.length===1)router.push(companyJourneyHref(matches[0].slug,null,null));else router.push(`/services?q=${encodeURIComponent(quickQuery)}`)}
+function submit(e:FormEvent){e.preventDefault();if(quickSearch.isComposing())return;const q=quickQuery.trim().toLowerCase();if(!q){router.push("/services");return}const matches=filterServices(services,q);if(matches.length===1)router.push(companyJourneyHref(matches[0].slug,null,null));else router.push(`/services?q=${encodeURIComponent(quickQuery)}`)}
 function reset(){resetJourney();clearAllProgress()}
 
 return <main className={styles.home}>
