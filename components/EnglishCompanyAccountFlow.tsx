@@ -4,23 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import GuideCompletion from "@/components/GuideCompletion";
 import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
 import type { CompanyPolicy } from "@/lib/types";
 import { companyEnglish, type EnglishAction } from "@/lib/company-en";
 import styles from "./GoogleAccountFlow.module.css";
 
 type Audience = "mine" | "deceased";
-
-const logos: Record<string, string> = {
-  meta: "/logos/meta.svg",
-  instagram: "/logos/instagram.webp",
-  samsung: "/logos/samsung.svg",
-  kakao: "/logos/kakao.webp",
-  x: "/logos/x.svg",
-  apple: "/logos/apple.svg",
-  google: "/logos/google.svg",
-  naver: "/logos/naver.svg",
-};
 
 export default function EnglishCompanyAccountFlow({
   company,
@@ -41,7 +29,7 @@ export default function EnglishCompanyAccountFlow({
     function restore(event?: PopStateEvent) {
       const saved = event?.state?.englishCompanyAccountFlow;
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(saved.audience === "mine" || saved.audience === "deceased" ? saved.audience : null);
         setActionId(event?.state?.englishCompanyAccountFlow?.actionId ?? null);
         return;
       }
@@ -80,35 +68,17 @@ export default function EnglishCompanyAccountFlow({
 
   return (
     <div className={styles.page}>
-      {!audience && (
-        <CompanyAccountSelector
-          locale="en"
-          mine={{
-            title: `My ${displayName} account`,
-            description: `I want to manage my data or decide what happens to my ${displayName} account later.`,
-            onSelect: () => navigate("mine"),
-          }}
-          deceased={{
-            title: `${displayName} account for someone who died`,
-            description: `I need to manage their account, data, or memorialized profile.`,
-            onSelect: () => navigate("deceased"),
-          }}
-        />
-      )}
-
-      {audience && selectedAction && <CompanyGuideShell
+      <CompanyGuideShell
         companyName={displayName}
-        logo={logos[company.slug]}
         locale="en"
         audience={audience}
         routes={{ mine: english?.mine ?? [], deceased: english?.deceased ?? [] }}
-        selectedRouteId={selectedAction.id}
+        selectedRouteId={selectedAction?.id}
         onReset={() => navigate(null)}
-        onSelectAudience={next => navigate(next, next === audience ? selectedAction.id : null)}
         onSelectRoute={(next, id) => navigate(next, String(id))}
       >
-        <StandardStepDetail companyName={displayName} audience={audience} action={selectedAction} />
-      </CompanyGuideShell>}
+        {audience && selectedAction && <StandardStepDetail companyName={displayName} audience={audience} action={selectedAction} />}
+      </CompanyGuideShell>
     </div>
   );
 }
@@ -127,11 +97,11 @@ function StandardStepDetail({
   ];
 
   return (
-    <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
+    <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
       <p className={styles.eyebrow}>
         {audience === "mine" ? `My ${companyName} account` : `${companyName} account for someone who died`}
       </p>
-      <h1>{action.title}</h1>
+      <h2 className={styles.detailTitle}>{action.title}</h2>
       {action.description && <p className={styles.lead}>{action.description}</p>}
 
       {action.warning && (
@@ -144,7 +114,7 @@ function StandardStepDetail({
       <div className={styles.sections}>
         {sections.map(([heading, items]) => (
           <section key={heading}>
-            <h2>{heading}</h2>
+            <h3>{heading}</h3>
             <ul>
               {items.map((item) => (
                 <li key={item}>{item}</li>
@@ -154,7 +124,7 @@ function StandardStepDetail({
         ))}
         {action.notes && (
           <section>
-            <h2>Things to know</h2>
+            <h3>Things to know</h3>
             <p className={styles.lead}>{action.notes}</p>
           </section>
         )}
@@ -165,7 +135,7 @@ function StandardStepDetail({
       </Link>
 
       <section className={styles.officialHandoff}>
-        <h2>On {companyName}’s official site</h2>
+        <h3>On {companyName}’s official site</h3>
         <ul>
           <li>{audience === "mine" ? "You may need to sign in." : "You may need to verify your identity and relationship to the person."}</li>
           <li>The exact steps and required documents may vary.</li>
@@ -188,6 +158,6 @@ function StandardStepDetail({
           </a>
         </div>
       )}
-    </main>
+    </article>
   );
 }

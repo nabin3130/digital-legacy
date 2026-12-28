@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import styles from "./GoogleAccountFlow.module.css";
 import GuideCompletion from "@/components/GuideCompletion";
 
@@ -42,7 +41,7 @@ export default function GoogleAccountFlow({ initialAudience = null }: { initialA
       const saved = event?.state?.googleAccountFlow;
 
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(readGuideAudience(saved.audience));
         setRoute(saved.route ?? null);
         setReceiverStatus(saved.receiverStatus ?? null);
         return;
@@ -54,9 +53,10 @@ export default function GoogleAccountFlow({ initialAudience = null }: { initialA
       const requestedGoal = query.get("goal");
       const contextualAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
       const contextualRoute: RouteId | null = contextualAudience === "mine" ? (requestedGoal === "download" ? "download" : requestedGoal === "delete" ? "delete-mine" : null) : contextualAudience === "deceased" ? (requestedGoal === "delete" ? "close-deceased" : requestedGoal === "download" ? "receive-data" : null) : null;
-      setAudience((params.get("account") as Audience | null) ?? contextualAudience);
+      setAudience(readGuideAudience(params.get("account")) ?? contextualAudience);
       setRoute((params.get("route") as RouteId | null) ?? contextualRoute);
-      setReceiverStatus((params.get("receiver") as ReceiverStatus | null) ?? null);
+      const receiver = params.get("receiver");
+      setReceiverStatus(receiver === "designated" || receiver === "not-designated" || receiver === "unknown" ? receiver : null);
     }
 
     restoreFromHistory();
@@ -96,22 +96,13 @@ export default function GoogleAccountFlow({ initialAudience = null }: { initialA
 
   return (
     <div className={styles.page}>
-      {!audience && (
-        <CompanyAccountSelector
-          mine={{ title: "내 구글 계정", description: "사후 계획을 설정하거나 내 데이터를 정리하고 싶어요.", onSelect: () => navigate({ audience: "mine" }) }}
-          deceased={{ title: "고인의 구글 계정", description: "고인의 데이터와 계정, 남은 금액을 정리하고 싶어요.", onSelect: () => navigate({ audience: "deceased" }) }}
-        />
-      )}
-
-      {audience && <CompanyGuideShell
+      <CompanyGuideShell
         companyName="구글"
-        logo="/logos/google.svg"
         locale="ko"
         audience={audience}
         routes={routes}
         selectedRouteId={route ?? undefined}
         onReset={reset}
-        onSelectAudience={next => navigate({ audience: next, route: next === audience ? route : null, receiverStatus: next === audience ? receiverStatus : null })}
         onSelectRoute={(next, id) => navigate({ audience: next, route: id as RouteId })}
       >
       {route === "receive-data" && !receiverStatus && (
@@ -124,13 +115,13 @@ export default function GoogleAccountFlow({ initialAudience = null }: { initialA
 
       {route && route !== "receive-data" && <Detail route={route} />}
       {route === "receive-data" && receiverStatus && <DataRequestDetail status={receiverStatus} />}
-    </CompanyGuideShell>}
+    </CompanyGuideShell>
     </div>
   );
 }
 
 function StepShell({ eyebrow, title, description, children, compact = false }: { eyebrow: string; title: string; description: string; children: React.ReactNode; compact?: boolean }) {
-  return <main className={`${styles.shell} ${compact ? styles.compact : ""}`}><p className={styles.eyebrow}>{eyebrow}</p><h1>{title}</h1><p className={styles.lead}>{description}</p><div className={styles.choices}>{children}</div></main>;
+  return <article className={`${styles.shell} ${compact ? styles.compact : ""}`}><p className={styles.eyebrow}>{eyebrow}</p><h2 className={styles.detailTitle}>{title}</h2><p className={styles.lead}>{description}</p><div className={styles.choices}>{children}</div></article>;
 }
 
 function Choice({ title, description, onClick }: { title: string; description: string; onClick: () => void }) {
@@ -180,7 +171,7 @@ function DataRequestDetail({ status }: { status: ReceiverStatus }) {
 type ActionLink = { label: string; href: string };
 function DetailPage({ eyebrow, title, intro, sections, warning, note, aside, primary, secondary }: { eyebrow: string; title: string; intro: string; sections: Array<[string, string[]]>; warning?: string; note?: string; aside?: { title: string; text: string; label: string; href: string }; primary?: ActionLink; secondary?: ActionLink }) {
   const hasRequiredDocuments = sections.some(([heading, items]) => heading.includes("준비") && items.some((item) => item.includes("서류")));
-  return <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{eyebrow}</p><h1>{title}</h1><p className={styles.lead}>{intro}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{warning}</p></div>}<div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h2>{heading}</h2><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></section>)}</div>{hasRequiredDocuments && <Link className={styles.commonDocumentsLink} href="/prepare#documents">준비 페이지에서 발급 방법 보기 →</Link>}{note && <p className={styles.note}>{note}</p>}{aside && <aside className={styles.aside}><h2>{aside.title}</h2><p>{aside.text}</p><a href={aside.href} target="_blank" rel="noopener noreferrer">{aside.label}</a></aside>}{primary && <OfficialSiteNotice documents={hasRequiredDocuments}/>}<div className={styles.actions}>{secondary && <a className={styles.secondary} href={secondary.href} target="_blank" rel="noopener noreferrer">{secondary.label}</a>}{primary && <a className={styles.primary} href={primary.href} target="_blank" rel="noopener noreferrer">{primary.label}</a>}</div><GuideCompletion company="구글" task={title} href="/company/google" /></main>;
+  return <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{eyebrow}</p><h2 className={styles.detailTitle}>{title}</h2><p className={styles.lead}>{intro}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{warning}</p></div>}<div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h3>{heading}</h3><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></section>)}</div>{hasRequiredDocuments && <Link className={styles.commonDocumentsLink} href="/prepare#documents">준비 페이지에서 발급 방법 보기 →</Link>}{note && <p className={styles.note}>{note}</p>}{aside && <aside className={styles.aside}><h3>{aside.title}</h3><p>{aside.text}</p><a href={aside.href} target="_blank" rel="noopener noreferrer">{aside.label}</a></aside>}{primary && <OfficialSiteNotice documents={hasRequiredDocuments}/>}<div className={styles.actions}>{secondary && <a className={styles.secondary} href={secondary.href} target="_blank" rel="noopener noreferrer">{secondary.label}</a>}{primary && <a className={styles.primary} href={primary.href} target="_blank" rel="noopener noreferrer">{primary.label}</a>}</div><GuideCompletion company="구글" task={title} href="/company/google" /></article>;
 }
 
-function OfficialSiteNotice({documents}:{documents:boolean}){return <section className={styles.officialHandoff}><h2>공식 사이트로 이동하면</h2><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"구글 계정 로그인이 필요할 수 있어요."}</li><li>구글 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}
+function OfficialSiteNotice({documents}:{documents:boolean}){return <section className={styles.officialHandoff}><h3>공식 사이트로 이동하면</h3><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"구글 계정 로그인이 필요할 수 있어요."}</li><li>구글 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}
