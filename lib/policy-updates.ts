@@ -16,6 +16,18 @@ export type PolicyUpdate = {
 
 export const policyUpdates: PolicyUpdate[] = [
   {
+    date: "2026-12-28",
+    category: { ko: "운영 정책", en: "Policy" },
+    title: {
+      ko: "8개 플랫폼 공식 정책 재점검 및 안내 보완",
+      en: "Official policy review and guide updates for eight platforms",
+    },
+    summary: {
+      ko: "네이버의 본인 콘텐츠 백업과 유족 요청의 차이, 페이스북 기본·추가 프로필의 사후 처리, 인스타그램 기념 계정 관리자 권한, 애플 사망자 계정 삭제 시 신청자 계정 요건, 삼성 장기 미사용 정책, 카카오 환불 시 통장 사본 요건을 보완했습니다. 삼성의 10월 28일자 약관과 X·구글의 핵심 사후 처리 안내도 확인했습니다. 이번 기록은 확인일이며 모든 항목이 새로 개정된 정책이라는 의미는 아닙니다.",
+      en: "Clarified Naver’s own-account export versus family requests, Facebook’s main and additional profiles, Instagram legacy-contact permissions, Apple’s account requirement for deceased-account deletion, Samsung’s inactivity rules, and Kakao’s bankbook copy requirement for refunds. We also checked Samsung’s October 28 terms and core X and Google post-death guidance. This is a review date, not a claim that every policy was newly amended.",
+    },
+  },
+  {
     date: "2026-10-25",
     category: { ko: "개인정보", en: "Privacy" },
     title: {

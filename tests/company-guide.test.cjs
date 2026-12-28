@@ -126,3 +126,52 @@ test('Naver keeps the selected parent topic while answering the ID question', as
     assert.match(window.location.hash, /knows-id=yes/);
   } finally { await close(); }
 });
+
+
+test('December policy review: Korean and English Naver backup routes keep self export and family requests distinct', async () => {
+  for (const prefix of ['', 'English']) {
+    const base = `/${prefix ? 'en/' : ''}company/naver`;
+    const mine = await mount(`${prefix}NaverAccountFlow`, `${base}?audience=mine&goal=download`, { initialAudience: 'mine' });
+    try {
+      assert.match(mine.host.querySelector('main').textContent, /7일|7 days/i);
+      assert.ok(mine.host.querySelector('main a[href*="/24093?"]'));
+    } finally { await mine.close(); }
+    const deceased = await mount(`${prefix}NaverAccountFlow`, `${base}#account=deceased&route=backup&knows-id=yes`, { initialAudience: 'deceased' });
+    try {
+      assert.match(deceased.host.querySelector('main').textContent, /대신 신청할 수 없|cannot use the account holder/i);
+      assert.ok(deceased.host.querySelector('main a[href*="/25616?"]'));
+      assert.ok(deceased.host.querySelector('main a[href*="/17441?"]'));
+    } finally { await deceased.close(); }
+  }
+});
+
+test('December policy review: Apple deletion requires the applicant’s own account in both locales', async () => {
+  for (const prefix of ['', 'English']) {
+    const base = `/${prefix ? 'en/' : ''}company/apple`;
+    const deletion = await mount(`${prefix}AppleAccountFlow`, `${base}#account=deceased&route=delete-account`, { initialAudience: 'deceased' });
+    try {
+      assert.match(deletion.host.querySelector('main').textContent, /요청자 본인의 애플 계정|Your own Apple Account/i);
+    } finally { await deletion.close(); }
+    const access = await mount(`${prefix}AppleAccountFlow`, `${base}#account=deceased&route=request-access`, { initialAudience: 'deceased' });
+    try {
+      assert.match(access.host.querySelector('main').textContent, /애플 계정이나 애플 기기가 없어도|does not need an Apple device or Apple ID/i);
+    } finally { await access.close(); }
+  }
+});
+
+test('December policy review: focused Meta, Instagram, Samsung and Kakao guidance uses the checked policy details', () => {
+  const { companies } = require('../lib/data.ts');
+  const { getCompanySteps } = require('../lib/company-guidance.ts');
+  const { companyEnglish } = require('../lib/company-en.ts');
+  const steps = slug => getCompanySteps(companies.find(company => company.slug === slug));
+  assert.match(steps('meta').find(step => step.id === 5).notes, /기본 프로필만/);
+  assert.match(steps('meta').find(step => step.id === 6).notes, /추가 프로필/);
+  assert.match(steps('instagram').find(step => step.id === 4).url, /2936528529862624/);
+  assert.match(steps('instagram').find(step => step.id === 4).notes, /다운로드|내려받을/);
+  assert.match(steps('samsung').find(step => step.id === 6).notes, /24개월.*12개월/);
+  assert.match(steps('kakao').find(step => step.id === 5).notes, /통장 사본/);
+  assert.match(companyEnglish.meta.description, /main profile/);
+  assert.match(companyEnglish.instagram.deceased.find(action => action.id === 'download').guidance, /permission in advance/);
+  assert.match(companyEnglish.samsung.mine.find(action => action.id === 'inactivity-policy').guidance, /24 months.*12 months/);
+  assert.match(companyEnglish.kakao.deceased.find(action => action.id === 'balance').guidance, /copy of a bankbook/);
+});

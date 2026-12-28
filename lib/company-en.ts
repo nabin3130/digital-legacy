@@ -28,7 +28,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
     name: "Apple",
     policyTitle: "Legacy Contact",
     policySubtitle: "Digital Legacy",
-    description: "Apple allows users to designate a Legacy Contact in advance. After death, the designated contact can request access to eligible account data using an access key and a death certificate.",
+    description: "Apple allows users to designate a Legacy Contact who can request eligible data using an access key and a death certificate. The contact does not need their own Apple Account for access, but an applicant requesting permanent deletion of the deceased account does.",
     button: "View Apple’s official policy",
     policyLink: "https://support.apple.com/en-us/102631",
     services: ["iCloud", "Photos", "Notes", "Mail", "iCloud Drive", "Messages in iCloud", "Reminders"],
@@ -162,6 +162,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
         warning: "If you need any photos or files, request access before deleting the account. Deletion is irreversible.",
         sections: [
           ["Required information & documents", [
+            "Your own Apple Account (create one if necessary). A Legacy Contact access request does not require one, but permanent deletion does.",
             "Deceased person’s Apple Account information (email / phone number).",
             "Official death certificate.",
             "Documents proving your relationship or legal authority (e.g. court order, letters of administration)."
@@ -333,7 +334,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
     name: "Meta (Facebook)",
     policyTitle: "Memorialized Account",
     policySubtitle: "Legacy Contact & Deletion",
-    description: "Facebook preserves a deceased person's profile as a memorialized account. A pre-designated Legacy Contact can manage limited features, or immediate family can request account removal.",
+    description: "Facebook can memorialize only the deceased person’s main profile. A designated legacy contact can manage limited features of that profile, or the user can choose permanent deletion after death, which removes all additional profiles as well.",
     button: "View Facebook’s official policy",
     policyLink: "https://www.facebook.com/help/103897939701143/?locale=en_US",
     services: ["Facebook Profile", "Messenger", "Facebook Pages", "Photos & Videos"],
@@ -350,7 +351,8 @@ export const companyEnglish: Record<string, EnglishCompany> = {
             "Open Facebook Settings > Account Ownership and Control > Memorialization settings.",
             "Choose a trusted friend or family member as your Legacy Contact.",
             "Decide whether your contact will have permission to download an archive of your shared photos and posts.",
-            "Alternatively, choose to have your account permanently deleted upon verified death."
+            "Only the main profile can have a legacy contact or be memorialized; additional profiles are not eligible.",
+            "Alternatively, choose permanent deletion upon verified death. This removes the main profile and all additional Facebook profiles."
           ]],
           ["What a Legacy Contact can do", [
             "Write a pinned tribute post on your memorialized profile.",
@@ -395,7 +397,9 @@ export const companyEnglish: Record<string, EnglishCompany> = {
           ["What happens to a memorialized account?", [
             "The word 'Remembering' is displayed next to the person's name.",
             "Content shared by the person remains visible to the audience it was shared with.",
-            "Memorialized accounts cannot be logged into, and do not appear in public spaces like 'People You May Know'."
+            "Memorialized accounts cannot be logged into, and do not appear in public spaces like 'People You May Know'.",
+            "Only the main Facebook profile can be memorialized. Additional profiles cannot be memorialized.",
+            "If the deceased was the sole admin of a Page or group, the Page is removed or the group is paused when Facebook receives a valid memorialization request."
           ]],
           ["Required information", [
             "Name of the person and URL of their Facebook profile.",
@@ -421,10 +425,10 @@ export const companyEnglish: Record<string, EnglishCompany> = {
       {
         id: "manage",
         title: "Manage as a Legacy Contact",
-        description: "Manage tribute posts, profile photo, and friend requests if you were pre-designated.",
-        guidance: "Once the account is memorialized, navigate to the profile to access your Legacy Contact management tools.",
-        link: "https://www.facebook.com/help/828408313868251?locale=en_US",
-        linkLabel: "See Legacy Contact guide"
+        description: "Manage limited features of the main memorialized profile if you were pre-designated.",
+        guidance: "Once the main profile is memorialized, use the legacy-contact tools. A copy of shared content may be downloaded only if the account owner enabled that permission in advance. You cannot log in as the deceased or read their private messages.",
+        link: "https://www.facebook.com/help/1568013990080948?locale=en_US",
+        linkLabel: "See legacy contact permissions"
       }
     ]
   },
@@ -432,7 +436,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
     name: "Instagram",
     policyTitle: "Memorialized Account",
     policySubtitle: "Account Protection & Removal",
-    description: "Instagram memorializes a profile after a valid request. You can name a legacy contact in advance, or choose Delete After Death. Verified immediate family can also request permanent removal. The official help articles below are available in English.",
+    description: "Instagram memorializes a profile after a valid request, or deletes it if the user chose Delete After Death. A designated legacy contact can update the profile picture, manage tags and, if authorized in advance, download a copy of shared content. Verified immediate family can request removal.",
     button: "View Instagram’s official policy",
     policyLink: "https://www.facebook.com/help/instagram/264154560391256?locale=en_US",
     services: ["Instagram Profile", "Posts & Reels", "Stories & Highlights", "Direct Messages"],
@@ -457,7 +461,9 @@ export const companyEnglish: Record<string, EnglishCompany> = {
             "Click More at the bottom left, then Settings, then Accounts Center.",
             "Open Personal details > Account ownership and control > Memorialization.",
             "Select the profile and follow the on-screen steps.",
-            "Choose Delete After Death if you do not want the profile kept online. Removing that choice requires selecting a legacy contact."
+            "Choose Delete After Death if you do not want the profile kept online. Removing that choice requires selecting a legacy contact.",
+            "If you select a legacy contact, you can also allow them to download a copy of your shared content.",
+            "The contact can update your profile picture and manage tags, but cannot post or send messages as you, or read your messages."
           ]]
         ]
       },
@@ -482,9 +488,18 @@ export const companyEnglish: Record<string, EnglishCompany> = {
           ["Key facts", [
             "No one can log into a memorialized Instagram account.",
             "Posts, photos, and reels remain visible to the existing audience.",
-            "The account will not appear in Explore feeds or public suggestions."
+            "The account will not appear in Explore feeds or public suggestions.",
+            "If a legacy contact was designated, they can update the profile picture and manage tags. If the owner granted download permission in advance, they can download a copy of shared content."
           ]]
         ]
+      },
+      {
+        id: "download",
+        title: "Access shared content as a legacy contact",
+        description: "Check the limited permissions of a pre-designated Instagram legacy contact.",
+        guidance: "After memorialization, a legacy contact may update the profile picture and manage tags. They can download a copy of the content that the deceased shared only if the owner granted that permission in advance. They cannot post or send messages as the deceased or read the deceased’s messages.",
+        link: "https://srt.facebook.com/help/instagram/2936528529862624/",
+        linkLabel: "Review Instagram legacy contact permissions"
       },
       {
         id: "remove",
@@ -540,7 +555,20 @@ export const companyEnglish: Record<string, EnglishCompany> = {
         description: "Export data associated with your Samsung Account.",
         guidance: "Sign in to Samsung Privacy or Samsung Cloud settings to request an export of your personal data.",
         link: "https://privacy.samsung.com/",
-        linkLabel: "Open Samsung Privacy"
+        linkLabel: "Open Samsung Privacy",
+        sections: [["Inactivity and retention", [
+          "Samsung Accounts unused for more than 24 months may be deleted, with exceptions and prior notice.",
+          "Where no separate retention period is stated, Samsung Cloud content may be removed after more than 12 months of inactivity with 30 days’ prior notice; paid users are excluded.",
+          "Samsung can also delete device backups if the device has not backed up to Samsung Cloud for at least one year."
+        ]]]
+      },
+      {
+        id: "inactivity-policy",
+        title: "Check inactivity and data retention rules",
+        description: "Understand how long an unused Samsung Account or Samsung Cloud data may be retained.",
+        guidance: "The Samsung service terms announced October 28, 2026 describe account inactivity after more than 24 months, cloud-content inactivity after more than 12 months (subject to separate retention periods and the paid-user exception), and a separate one-year digital legacy account validity period. Check the applicable terms and back up important data in advance.",
+        link: "https://policies.account.samsung.com/terms?appKey=j5p7ll8g33&applicationRegion=kor&language=kor&type=TC",
+        linkLabel: "Read Samsung service terms (Korean)"
       },
       {
         id: "delete",
@@ -564,7 +592,8 @@ export const companyEnglish: Record<string, EnglishCompany> = {
             "The request must be made within one year of the death, and the applicant must be at least 14.",
             "Enter the access code and upload a death certificate, postmortem examination certificate, or basic certificate issued in Korea.",
             "Downloading the data requires a Galaxy phone with One UI 7.0 or later.",
-            "Eligible data can be downloaded for up to one year from the request date. The legacy account is deleted one year after it is created."
+            "Eligible data can be downloaded for up to one year from the request date. The legacy account is deleted one year after it is created.",
+            "The validity of a digital legacy account is distinct from general Samsung Account and Samsung Cloud inactivity policies."
           ]]
         ]
       },
@@ -582,7 +611,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
     name: "Naver",
     policyTitle: "Digital Legacy Policy",
     policySubtitle: "Public Content Backup & Withdrawal",
-    description: "Naver does not give family members the ID, password, or private data. If the family knows the ID, Naver can review withdrawal, a check of inheritable Naver Pay points and money, and a backup of content that is public without login. The help article is published in Korean.",
+    description: "Account holders can back up content from supported Naver services. Family members cannot use that tool on behalf of the deceased, but if they know the ID, they may separately request publicly viewable material, withdrawal, or a check of inheritable Naver Pay balances. The official guidance is published in Korean.",
     button: "View Naver Help",
     policyLink: "https://help.naver.com/service/5640/contents/17441?lang=en",
     services: ["Naver Blog", "Naver Cafe", "BAND", "MYBOX", "Naver Mail", "Naver Pay"],
@@ -590,10 +619,10 @@ export const companyEnglish: Record<string, EnglishCompany> = {
       {
         id: "organize",
         title: "Organize or download my Naver data",
-        description: "Review backup and export options within each individual Naver service.",
-        guidance: "Back up public blog posts, save MYBOX files, and export important emails before closing your account.",
-        link: "https://help.naver.com/service/30016/contents/25017?lang=ko",
-        linkLabel: "Naver data management guide (Korean)"
+        description: "Request a content backup for supported Naver services.",
+        guidance: "Go to Naver ID > Activity history > View my activity history > Content backup. Select eligible services and content, then download the generated file within 7 days of creation. Save other data through individual services as needed.",
+        link: "https://help.naver.com/service/5640/contents/24093?lang=ko&osType=COMMONOS",
+        linkLabel: "Naver content backup instructions (Korean)"
       },
       {
         id: "delete",
@@ -612,7 +641,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
         guidance: "Submit an inquiry to Naver Help with proof of death, family relation certificate, and the deceased user's Naver ID.",
         link: "https://help.naver.com/service/5640/contents/17441?lang=en",
         linkLabel: "Naver Public Post Policy",
-        warning: "Private posts, emails, and login credentials cannot be provided under any circumstances.",
+        warning: "Family cannot request the account holder’s content backup on their behalf. Private posts, emails, and login credentials are not provided through this process.",
         sections: [
           ["Required documents", [
             "Official death certificate or basic certificate showing death.",
@@ -621,7 +650,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
           ]],
           ["Important privacy rules", [
             "Mask the last 7 digits of resident registration numbers on all submitted documents.",
-            "Only publicly visible content (e.g. public blog articles) is eligible for backup."
+            "Only publicly visible material (e.g. public blog articles) can be requested separately through customer support."
           ]]
         ]
       },
@@ -710,7 +739,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
           ]],
           ["Who can apply", [
             "A pre-designated agent needs proof of death only. That path does not refund balances or close the Kakao Account.",
-            "Immediate family submit the closure request form, carrier proof, a family relation certificate showing the death, and a masked copy of the applicant’s ID. They can also ask about refundable balances."
+            "Immediate family submit the closure request form, carrier proof, a family relation certificate showing the death, and a masked copy of the applicant’s ID. If requesting a refund, they must also provide a copy of a bankbook. Follow the masking requirements in the request form."
           ]]
         ]
       },
@@ -718,7 +747,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
         id: "delete",
         title: "Request account deletion",
         description: "Request closure when the family knows the deceased person’s Kakao Account details.",
-        guidance: "Kakao does not provide the account or its data to the family. Closure is available when the family knows the account and submits the documents listed in the help article.",
+        guidance: "Kakao does not provide the account or its data to the family. Closure is available when the family knows the account and submits the documents listed in the help article. A copy of a bankbook is needed only if a refund is requested.",
         link: "https://cs.kakao.com/helps_html/1073209974?locale=ko",
         linkLabel: "Kakao deceased-account closure guide (Korean)"
       },
@@ -726,7 +755,7 @@ export const companyEnglish: Record<string, EnglishCompany> = {
         id: "balance",
         title: "Inquire about refundable balances",
         description: "Ask about balances with economic value when requesting account closure.",
-        guidance: "Kakao’s digital-legacy policy allows information with economic value to be provided under the relevant terms and law. The closure form includes an optional refund request. An agent-only memorial conversion does not include a refund.",
+        guidance: "Kakao’s digital-legacy policy allows information with economic value to be provided under the relevant terms and law. The closure form includes an optional refund request; include a copy of a bankbook if you want a refund. An agent-only memorial conversion does not include a refund.",
         link: "https://cs.kakao.com/helps_html/1073206088?locale=ko",
         linkLabel: "Kakao digital legacy policy (Korean)"
       }
