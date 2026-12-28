@@ -183,10 +183,10 @@ export default function EnglishHomePage() {
       router.push("/en/services");
       return;
     }
-    const match = services.find(
+    const matches = services.filter(
       (s) => s.keywords.some((k) => k.toLowerCase().includes(q)) || s.name.toLowerCase().includes(q),
     );
-    if (match) router.push(companyJourneyHref(match.slug, audience, goal, true));
+    if (matches.length === 1) router.push(companyJourneyHref(matches[0].slug, null, null, true));
     else router.push(`/en/services?q=${encodeURIComponent(quickQuery)}`);
   }
 
@@ -201,16 +201,25 @@ export default function EnglishHomePage() {
           <div className={styles.heroContent}>
             <p className={styles.kicker}>DIGITAL LEGACY GUIDE</p>
             <h1 className={styles.heroTitle}>
-              <span className={styles.heroLine}>Make sense of</span>
-              <span className={styles.heroLine}>the digital records</span>
-              <span className={styles.heroLine}>left behind.</span>
+              Make sense of the digital records left behind.
             </h1>
             <p>
               Find official guidance for downloading data, deleting accounts, and preserving profiles as memorials.
             </p>
-            <a href="#start" className={styles.heroAction}>
-              Get started
-            </a>
+            <form className={`${styles.quickSearch} ${styles.heroSearch}`} onSubmit={submit}>
+              <label htmlFor="quick-company">Search companies or services</label>
+              <div>
+                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
+                <input id="quick-company" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
+                <button type="submit">Search</button>
+              </div>
+            </form>
+            <div className={styles.popularServices} aria-label="Popular services">
+              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
+                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
+              ))}
+              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
+            </div>
           </div>
           <div className={styles.lightCanvas} aria-hidden="true">
             <span className={styles.lightMint} />
@@ -225,56 +234,20 @@ export default function EnglishHomePage() {
       <HomeWizardStage step={step} scrollOnChange={scrollOnChange}>
       {step === "audience" && <section className={styles.start}>
         <div className={styles.narrow}>
-          <GuideProgress step={1} locale="en" />
-          <div className={styles.sectionHead}>
-            <div>
-              <p className={styles.kicker}>GET STARTED</p>
-              <h2>Whose accounts are you managing?</h2>
-              <p>Choose your situation to see the most relevant guidance.</p>
-            </div>
-            <form className={styles.quickSearch} onSubmit={submit}>
-              <label htmlFor="quick-company">Find a company</label>
-              <div>
-                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
-                <input
-                  id="quick-company"
-                  {...quickSearch.inputProps}
-                  placeholder="e.g. Google, Apple"
-                />
-                <button type="submit">Search</button>
-              </div>
-            </form>
-          </div>
-          <div className={styles.choiceList}>
-            {audiences.map((o) => (
-              <button
-                type="button"
-                key={o.id}
-                className={audience === o.id ? styles.selected : ""}
-                onClick={() => chooseAudience(o.id)}
-                aria-pressed={audience === o.id}
-              >
-                <span className={styles.radio} />
+          <h2 className={styles.entryHeading}>What would you like help with?</h2>
+          <div className={styles.entryPaths}>
+            {audiences.filter(o => o.id !== "unsure").map(o => (
+              <button type="button" key={o.id} onClick={() => chooseAudience(o.id)}>
                 <span>
-                  <strong>{o.title}</strong>
-                  <small>{o.description}</small>
+                  <strong>{o.id === "mine" ? "Plan ahead" : "After a death"}</strong>
+                  <small>{o.id === "mine" ? "Decide what happens to your digital records." : "Manage the accounts and data of someone who died."}</small>
                 </span>
                 <span className={styles.nextCue} aria-hidden="true"><ChevronIcon /></span>
               </button>
             ))}
           </div>
-          <p className={styles.privacyNote}>
-            Your progress is saved only on this device. No personal data or documents are collected.
-          </p>
-          <p className="visually-hidden" aria-live="polite">
-            {goal
-              ? "Step 3. Choose a service to open its official instructions."
-              : showSafeGuide
-                ? "A safer review order is open. You can start with photos and records."
-                : audience
-                  ? "Step 2. Choose the kind of help you need."
-                  : ""}
-          </p>
+          <button type="button" className={styles.unsureLink} onClick={() => chooseAudience("unsure")}>I don’t know where to start <ChevronIcon /></button>
+          <p className={styles.privacyNote}>Your progress is saved only on this device. No personal data or documents are collected.</p>
         </div>
       </section>}
 
