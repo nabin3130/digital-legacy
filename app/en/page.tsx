@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo } from "react";
 import Link from "next/link";
+import { filterServices, getServices } from "@/lib/service-catalog";
 import { useRouter } from "next/navigation";
 import styles from "@/app/Home.module.css";
 import {
@@ -21,72 +22,7 @@ import HomeWizardStage from "@/components/HomeWizardStage";
 import { useHomeJourney } from "@/components/useHomeJourney";
 import { companyJourneyHref } from "@/lib/home-journey";
 
-const services = [
-  {
-    name: "Kakao",
-    slug: "kakao",
-    logo: "/logos/kakao.webp",
-    keywords: ["kakao", "kakaotalk", "daum"],
-    records: "KakaoTalk and Kakao services",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원" },
-  },
-  {
-    name: "Naver",
-    slug: "naver",
-    logo: "/logos/naver.svg",
-    keywords: ["naver", "blog", "mybox"],
-    records: "Blog, Mail, MYBOX",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Samsung",
-    slug: "samsung",
-    logo: "/logos/samsung.svg",
-    keywords: ["samsung", "galaxy", "cloud"],
-    records: "Samsung Cloud, Contacts, Notes",
-    support: { delete: "확인 필요", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Google",
-    slug: "google",
-    logo: "/logos/google.svg",
-    keywords: ["google", "gmail", "youtube"],
-    records: "Google Photos, Gmail, Drive",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Apple",
-    slug: "apple",
-    logo: "/logos/apple.svg",
-    keywords: ["apple", "icloud", "iphone"],
-    records: "iCloud Photos and Files",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Meta",
-    slug: "meta",
-    logo: "/logos/meta.svg",
-    keywords: ["meta", "facebook", "messenger"],
-    records: "Facebook Posts, Photos, Messages",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원" },
-  },
-  {
-    name: "Instagram",
-    slug: "instagram",
-    logo: "/logos/instagram.webp",
-    keywords: ["instagram", "threads", "insta"],
-    records: "Photos, Videos, Comments, Profile",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원" },
-  },
-  {
-    name: "X",
-    slug: "x",
-    logo: "/logos/x.svg",
-    keywords: ["x", "twitter"],
-    records: "Posts, Media, Account Data",
-    support: { delete: "지원", download: "지원", memorial: "지원하지 않음" },
-  },
-] as const;
+const services = getServices("en");
 
 const audiences = [
   {
@@ -158,7 +94,7 @@ export default function EnglishHomePage() {
 
   const filtered = useMemo(() => {
     const q = serviceQuery.trim().toLowerCase();
-    return services.filter((s) => !q || s.keywords.some((k) => k.toLowerCase().includes(q)) || s.name.toLowerCase().includes(q));
+    return filterServices(services, q);
   }, [serviceQuery]);
 
   const availableGoals = useMemo(
@@ -183,9 +119,7 @@ export default function EnglishHomePage() {
       router.push("/en/services");
       return;
     }
-    const matches = services.filter(
-      (s) => s.keywords.some((k) => k.toLowerCase().includes(q)) || s.name.toLowerCase().includes(q),
-    );
+    const matches = filterServices(services, q);
     if (matches.length === 1) router.push(companyJourneyHref(matches[0].slug, null, null, true));
     else router.push(`/en/services?q=${encodeURIComponent(quickQuery)}`);
   }
