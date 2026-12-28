@@ -110,7 +110,7 @@ export default function CompanyAccountFlow({
 
 function StandardStepDetail({ companyName, companySlug, audience, step }: { companyName: string; companySlug: string; audience: Audience; step: ApplicationStep }) {
   const documents = step.required_documents?.split(/[,\n]/).map((item) => item.trim()).filter(Boolean) ?? [];
-  const actionLabel = step.id===1?"데이터 다운로드 안내 보기":step.id===2?"계정 삭제 안내 보기":step.id===5?"추모 계정 신청 안내 보기":step.id===3?"고인 계정 정리 도움받기":"기록 보존 안내 보기";
+  const actionLabel = step.id===6?"공식 안내 확인하기":step.id===1?"데이터 다운로드 안내 보기":step.id===2?"계정 삭제 안내 보기":step.id===5?"추모 계정 신청 안내 보기":step.id===3?"고인 계정 정리 도움받기":"기록 보존 안내 보기";
 
   return (
     <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
@@ -138,7 +138,7 @@ function StandardStepDetail({ companyName, companySlug, audience, step }: { comp
       <section className={styles.officialHandoff}>
         <h2>공식 사이트로 이동하면</h2>
         <ul>
-          <li>{audience === "mine" ? "본인 계정 로그인이 필요할 수 있어요." : "신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요."}</li>
+          <li>{step.id === 4 && step.link_type === "guide" ? "공식 도움말에서 기념 계정 관리자 권한을 확인할 수 있어요." : audience === "mine" ? "본인 계정 로그인이 필요할 수 있어요." : "신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요."}</li>
           <li>회사 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li>
           <li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li>
         </ul>

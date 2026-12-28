@@ -11,6 +11,8 @@ type Audience = "mine" | "deceased";
 type RouteId = "backup" | "delete" | "npay" | "download" | "delete-mine";
 
 const officialHelpUrl = "https://help.naver.com/service/5640/contents/17441?lang=en";
+const contentBackupUrl = "https://help.naver.com/service/5640/contents/24093?lang=ko&osType=COMMONOS";
+const deceasedBackupUrl = "https://help.naver.com/service/5640/contents/25616?lang=ko&osType=COMMONOS";
 const governmentCertificateUrl = "https://efamily.scourt.go.kr/";
 
 type DocumentItem = { title: string; description: string; badge: string; href?: string };
@@ -218,8 +220,9 @@ function MineDetail({ goal }: { goal: "download" | "delete" }) {
     <DetailPage
       eyebrow="My Naver account"
       title={goal === "delete" ? "Delete my Naver account" : "Save my Naver data"}
-      intro="Review your stored emails, posts, cloud files, and connected services before deciding to close your account."
+      intro="Naver’s content backup lets account holders export posts and comments from supported services. Review other stored emails, cloud files, and connected services separately."
       sections={[
+        ...(goal === "download" ? [["How to request content backup", ["Open Naver ID > Activity history > View my activity history > Content backup.", "Choose supported services and content types, confirm your contact details, and request the backup.", "Download the generated file within 7 days of creation."] ] as Section] : []),
         [
           "What to review first",
           [
@@ -237,7 +240,8 @@ function MineDetail({ goal }: { goal: "download" | "delete" }) {
           ],
         ],
       ]}
-      note="Once deleted, your Naver ID and associated data cannot be recovered. Ensure you have backed up all files."
+      note={goal === "download" ? "Only the account holder can request this backup, and not all Naver services are supported." : "Once deleted, your Naver ID and associated data cannot be recovered. Ensure you have backed up all files."}
+      link={goal === "download" ? { label: "Naver content backup instructions (Korean)", href: contentBackupUrl } : undefined}
     />
   );
 }
@@ -248,7 +252,7 @@ function BackupDetail() {
       eyebrow="Public content backup"
       title="Request backup of public posts"
       intro="You can request an archive of publicly viewable content (such as public Naver Blog articles) that can be accessed without logging in."
-      warning="Private posts, Naver Mail, MYBOX files, and login credentials cannot be provided under any circumstances."
+      warning="Family members cannot use the account holder’s content backup tool on behalf of the deceased. Private posts, Naver Mail, MYBOX files, and login credentials are not provided through this process."
       sections={[
         [
           "Required documents",
@@ -262,12 +266,15 @@ function BackupDetail() {
           "Important privacy guidelines",
           [
             "Mask the second half (last 7 digits) of all national ID numbers on submitted documents.",
-            "Only content that was publicly published before death is eligible for export.",
+            "Only publicly viewable material may be requested separately through customer support when the family knows the deceased person’s Naver ID.",
+            "The family’s public-material request is distinct from the account holder’s content backup service.",
           ],
         ],
       ]}
       documents={commonDocuments}
-      link={{ label: "View Naver public post backup policy", href: officialHelpUrl }}
+      note="For public material, contact Naver through the deceased-account help page."
+      sourceLink={{ label: "Deceased user’s content backup guidance (Korean)", href: deceasedBackupUrl }}
+      link={{ label: "Request public material from Naver (Korean)", href: officialHelpUrl }}
     />
   );
 }
@@ -341,6 +348,7 @@ function DetailPage({
   sections = [],
   documents,
   link,
+  sourceLink,
   action,
 }: {
   eyebrow: string;
@@ -351,6 +359,7 @@ function DetailPage({
   sections?: Section[];
   documents?: DocumentItem[];
   link?: { label: string; href: string };
+  sourceLink?: { label: string; href: string };
   action?: { label: string; onClick: () => void };
 }) {
   return (
@@ -380,12 +389,13 @@ function DetailPage({
       )}
       {documents && <DocumentGuide documents={documents} />}
       {note && <p className={styles.note}>{note}</p>}
+      {sourceLink && <p><a className={styles.commonDocumentsLink} href={sourceLink.href} target="_blank" rel="noopener noreferrer">{sourceLink.label} ↗</a></p>}
 
       <section className={styles.officialHandoff}>
         <h2>When you open Naver's official help center</h2>
         <ul>
-          <li>Official certificate submission and identity verification of the applicant will be required.</li>
-          <li>Ensure the last 7 digits of national ID numbers are masked on all documents.</li>
+          <li>{documents ? "Official certificate submission and identity verification may be required." : "You may need to sign in to your own Naver account."}</li>
+          {documents && <li>Ensure the last 7 digits of national ID numbers are masked on all documents.</li>}
           <li>This guide never requests or stores Naver passwords or personal certificates.</li>
         </ul>
       </section>
