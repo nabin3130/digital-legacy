@@ -56,13 +56,9 @@ test('company links carry audience and goal in both languages; unsure is never s
   assert.equal(companyJourneyHref('apple', null, null), '/company/apple');
 });
 
-test('first load resumes localStorage even at #start; refresh hash and browser back take precedence', () => {
-  const saved = { audience: 'deceased', goal: 'delete' };
-  assert.equal(homeStep(restoreJourney('', saved)), 'services');
-  assert.equal(homeStep(restoreJourney('#start', saved)), 'services');
-  assert.equal(restoreJourney('#audience=mine&goal=download', saved).audience, 'mine');
-  assert.equal(homeStep(restoreJourney('#audience=unsure&guide=safe', saved)), 'safe');
-  assert.deepEqual(restoreJourney('#start', saved, true), emptyJourney);
-  assert.deepEqual(restoreJourney('', saved, true), emptyJourney);
-  assert.deepEqual(restoreJourney('', null), emptyJourney);
+test('first load uses only the URL; empty and legacy start links start fresh', () => {
+  assert.deepEqual(restoreJourney(''), emptyJourney);
+  assert.deepEqual(restoreJourney('#start'), emptyJourney);
+  assert.equal(restoreJourney('#audience=mine&goal=download').audience, 'mine');
+  assert.equal(homeStep(restoreJourney('#audience=unsure&guide=safe')), 'safe');
 });

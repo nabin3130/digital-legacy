@@ -396,7 +396,6 @@ function DataRequestDetail({ status }: { status: ReceiverStatus }) {
   );
 }
 
-import GuideCompletion from "@/components/GuideCompletion";
 
 type ActionLink = { label: string; href: string };
 function DetailPage({
@@ -447,14 +446,7 @@ function DetailPage({
       )}
       {note && <p className={styles.note}>{note}</p>}
 
-      <section className={styles.officialHandoff}>
-        <h3>When you open Google's official page</h3>
-        <ul>
-          <li>Google account sign-in or official applicant identity verification may be required.</li>
-          <li>Google may ask for additional legal or regional estate documentation.</li>
-          <li>This guide never requests, accesses, or stores any passwords or personal certificates.</li>
-        </ul>
-      </section>
+      
 
       <div className={styles.actions}>
         {secondary && (
@@ -470,7 +462,7 @@ function DetailPage({
       </div>
 
 
-      <GuideCompletion company="Google" task={title} href="/en/company/google" locale="en" />
+      
     </article>
   );
 }

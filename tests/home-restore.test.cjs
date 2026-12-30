@@ -60,7 +60,7 @@ function Harness({ english }) {
 }
 async function finishTransition() { await settle(() => new Promise(resolve => setTimeout(resolve, 300))); }
 
-for (const english of [false, true]) test(`${english ? 'EN' : 'KO'}: stored hydration stays silent, active steps focus, reset clears hash and returns to top`, async () => {
+for (const english of [false, true]) test(`${english ? 'EN' : 'KO'}: old stored progress is removed and hydration stays silent, active steps focus, reset clears hash and returns to top`, async () => {
   const pathname = english ? '/en' : '/';
   const key = english ? 'logout-guide-state-en' : 'logout-guide-state';
   window.history.replaceState(null, '', pathname);
@@ -72,7 +72,8 @@ for (const english of [false, true]) test(`${english ? 'EN' : 'KO'}: stored hydr
   try {
     await settle(() => root.render(h(Harness, { english })));
     await finishTransition();
-    assert.equal(host.querySelector('[data-wizard-step]').dataset.wizardStep, 'services');
+    assert.equal(host.querySelector('[data-wizard-step]').dataset.wizardStep, 'audience');
+    assert.equal(localStorage.getItem(key), null);
     assert.equal(stageScrolls, 0, 'restoration must not scroll the stage');
     assert.equal(topScrolls, 1, 'a hash-free open starts at the hero');
     assert.notEqual(document.activeElement, host.querySelector('h2'));
@@ -83,9 +84,11 @@ for (const english of [false, true]) test(`${english ? 'EN' : 'KO'}: stored hydr
     assert.ok(stageScrolls > 0);
     assert.equal(document.activeElement.textContent, 'goal');
     assert.equal(window.location.hash, '#audience=mine');
+    assert.equal(localStorage.getItem(key), null, 'selecting a path must not persist progress');
     await settle(() => host.querySelectorAll('button')[1].click());
     await finishTransition();
     assert.equal(document.activeElement.textContent, 'services');
+    assert.equal(localStorage.getItem(key), null, 'selecting a goal must not persist progress');
     const scrolls = stageScrolls;
     await settle(() => host.querySelectorAll('button')[3].click());
     await finishTransition();

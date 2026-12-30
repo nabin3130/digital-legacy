@@ -319,7 +319,6 @@ function NpayDetail() {
   );
 }
 
-import GuideCompletion from "@/components/GuideCompletion";
 
 type Section = [string, string[]];
 function DetailPage({
@@ -363,18 +362,11 @@ function DetailPage({
           ))}
         </div>
       )}
-      {documents && <DocumentGuide documents={documents} />}
+      {documents && <><DocumentGuide documents={documents} /><p className={styles.note}>Ensure the last 7 digits of national ID numbers are masked on all documents.</p></>}
       {note && <p className={styles.note}>{note}</p>}
       {sourceLink && <p><a className={styles.commonDocumentsLink} href={sourceLink.href} target="_blank" rel="noopener noreferrer">{sourceLink.label} ↗</a></p>}
 
-      <section className={styles.officialHandoff}>
-        <h3>When you open Naver's official help center</h3>
-        <ul>
-          <li>{documents ? "Official certificate submission and identity verification may be required." : "You may need to sign in to your own Naver account."}</li>
-          {documents && <li>Ensure the last 7 digits of national ID numbers are masked on all documents.</li>}
-          <li>This guide never requests or stores Naver passwords or personal certificates.</li>
-        </ul>
-      </section>
+      
 
       <div className={styles.actions}>
         {action && (
@@ -390,7 +382,7 @@ function DetailPage({
       </div>
 
 
-      <GuideCompletion company="Naver" task={title} href="/en/company/naver" locale="en" />
+      
     </article>
   );
 }

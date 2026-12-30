@@ -66,6 +66,8 @@ for (const prefix of ['', 'English']) for (const company of ['Google', 'Apple', 
       assert.ok(current(host));
       assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       assert.equal(host.querySelector('select'), null);
+      assert.equal(host.querySelector('[class*="officialHandoff"]'), null);
+      assert.equal(host.querySelector('[class*="completionArea"]'), null);
       const groups = menu(host).querySelectorAll('ul');
       menu(host).closest('details').open = true;
       await settle(() => groups[0].querySelectorAll('button')[1].click());
@@ -83,7 +85,7 @@ for (const prefix of ['', 'English']) for (const company of ['Google', 'Apple', 
       assert.match(current(host).textContent, /download|Save my data|내 데이터를|보관/i);
       window.history.replaceState(null, '', `${base}#account=deceased&route=${company === 'Google' ? 'close-deceased' : company === 'Apple' ? 'delete-account' : 'delete'}${company === 'Naver' ? '&knows-id=yes' : ''}`);
       await settle(() => window.dispatchEvent(new dom.window.HashChangeEvent('hashchange')));
-      assert.match(current(host).textContent, /닫고|삭제|탈퇴|deletion|close|delete/i);
+      assert.match(current(host).textContent, /닫고|삭제|탈퇴|없애고|deletion|close|delete/i);
       assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       // Reset must remove home query context, and remain at entry after a refresh-style event.
       await settle(() => host.querySelector('section > button').click());
@@ -110,7 +112,7 @@ for (const prefix of ['', 'English']) test(`${prefix}standard company: download 
       assert.equal(host.querySelector('select'), null);
       window.history.replaceState(null, '', `/${prefix ? 'en/' : ''}company/${slug}?audience=mine&goal=delete`);
       await settle(() => window.dispatchEvent(new PopStateEvent('popstate')));
-      assert.match(current(host).textContent, /삭제|비활성화|delete/i);
+      assert.match(current(host).textContent, /삭제|비활성화|delete|deactivate/i);
       for (const item of menu(host).querySelectorAll('li button')) {
         await settle(() => item.click());
         assert.equal(current(host), item);
