@@ -20,8 +20,8 @@ type PublicRoute = {
  * /company/facebook redirects to /company/meta.
  */
 const STATIC_ROUTES: PublicRoute[] = [
-  { path: "/", changeFrequency: "weekly", priority: 1, lastModified: "2026-08-23" },
-  { path: "/services", changeFrequency: "weekly", priority: 0.9, lastModified: "2026-08-23" },
+  { path: "/", changeFrequency: "weekly", priority: 1, lastModified: "2026-12-30" },
+  { path: "/services", changeFrequency: "weekly", priority: 0.9, lastModified: "2026-12-30" },
   { path: "/prepare", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-08-23" },
   { path: "/compare", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-08-23" },
   { path: "/guide", changeFrequency: "monthly", priority: 0.7, lastModified: "2026-08-23" },
@@ -68,3 +68,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   return [...staticEntries, ...companyEntries, ...guideEntries];
 }
+

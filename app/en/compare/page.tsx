@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { companyEnglish } from "@/lib/company-en";
 import { companies } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 
@@ -114,7 +115,7 @@ export default function EnglishComparePage() {
                   </td>
 
                   <td className="compare-feature">
-                    {philosophyEn[company.slug] ?? company.philosophy}
+                    {philosophyEn[company.slug] ?? companyEnglish[company.slug]?.description ?? company.philosophy}
                   </td>
                 </tr>
               ))}
@@ -144,3 +145,4 @@ export default function EnglishComparePage() {
     </main>
   );
 }
+

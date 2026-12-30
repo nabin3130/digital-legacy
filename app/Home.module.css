@@ -299,3 +299,21 @@
   .home:has(.savedBar){padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:360px){.hero h1,.hero .heroTitle{font-size:25px}.entryHeading{font-size:20px}.heroSearch input::placeholder{font-size:14px}}
+
+
+/* Task-first home: short introduction, primary choices, then direct service search. */
+.compactHero{min-height:0;padding:28px 0 22px;background:#f4f5ef}
+.compactHero::after{display:none}
+.compactHero .heroContent{padding:0;text-align:center;animation:none}
+.compactHero h1{font-size:clamp(27px,3.1vw,40px);max-width:32em;margin:0 auto;line-height:1.32;letter-spacing:-.045em}
+.compactHero .heroContent>p:not(.kicker){max-width:56rem;margin:10px auto 0;font-size:15px;line-height:1.55}
+.homeDirectorySearch{padding:20px 0 32px;border-top:1px solid #d5ddd7;background:#f4f5ef}
+.homeDirectorySearch .heroSearch{margin:0;max-width:none}
+.homeDirectorySearch .popularServices{margin-top:10px}
+@media(max-width:640px){
+  .compactHero{padding:20px 0 14px}
+  .compactHero .heroContent{text-align:left}
+  .compactHero h1{font-size:clamp(24px,6.4vw,29px);line-height:1.28;margin:0}
+  .compactHero .heroContent>p:not(.kicker){font-size:14px;margin:8px 0 0}
+  .homeDirectorySearch{padding:16px 0 24px}
+}

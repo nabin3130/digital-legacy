@@ -1,3 +1,4 @@
+import { addedEnglish } from "./new-company-content";
 export type EnglishAction = {
   id: string;
   title: string;
@@ -823,6 +824,6 @@ export const companyEnglish: Record<string, EnglishCompany> = {
         linkLabel: "Open sensitive media report form"
       }
     ]
-  }
+  },
+  ...addedEnglish,
 };
-

@@ -16,6 +16,12 @@ export type PolicyUpdate = {
 
 export const policyUpdates: PolicyUpdate[] = [
   {
+    date: "2026-12-30",
+    category: { ko: "서비스 안내", en: "Service guides" },
+    title: { ko: "서비스 5개 추가 및 홈 안내 개선", en: "Five new service guides and a simpler home" },
+    summary: { ko: "마이크로소프트, 틱톡, 스냅챗, 노션, 디시인사이드의 공식 안내를 정리했습니다. 국내 유산 기능 및 유족 요청 절차가 확인되지 않은 항목은 확인 필요로 표시합니다. 홈에서 상황별 안내를 먼저 선택할 수 있습니다.", en: "Added Microsoft, TikTok, Snapchat, Notion, and DC Inside guidance. Unverified Korean legacy features and family request procedures are clearly marked. The home page now prioritizes choosing your situation." },
+  },
+  {
     date: "2026-12-28",
     category: { ko: "운영 정책", en: "Policy" },
     title: {
@@ -88,3 +94,4 @@ export const policyUpdates: PolicyUpdate[] = [
     },
   },
 ];
+

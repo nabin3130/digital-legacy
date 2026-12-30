@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo } from "react";
 import Link from "next/link";
-import { filterServices, getDirectoryServices, getServices } from "@/lib/service-catalog";
+import { filterServices, getDirectoryServices, getServices, serviceSupport } from "@/lib/service-catalog";
 import { useRouter } from "next/navigation";
 import styles from "@/app/Home.module.css";
 import {
@@ -105,12 +105,12 @@ export default function EnglishHomePage() {
 
   const ordered = useMemo(() => {
     const available = goal
-      ? filtered.filter((service) => shouldShowService(goal, service.support[goal] as Support))
+      ? filtered.filter((service) => (goal === "memorial" ? ["지원", "조건부 지원"].includes(serviceSupport(service,goal,audience)) : shouldShowService(goal, serviceSupport(service,goal,audience))))
       : filtered;
     return goal
-      ? [...available].sort((a, b) => rank(a.support[goal] as Support) - rank(b.support[goal] as Support))
+      ? [...available].sort((a, b) => rank(serviceSupport(a,goal,audience)) - rank(serviceSupport(b,goal,audience)))
       : available;
-  }, [filtered, goal]);
+  }, [filtered, goal, audience]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -130,41 +130,7 @@ export default function EnglishHomePage() {
 
   return (
     <main className={styles.home}>
-      <section className={styles.hero}>
-        <div className={styles.aurora} aria-hidden="true" />
-        <div className={`container ${styles.heroGrid}`}>
-          <div className={styles.heroContent}>
-            <p className={styles.kicker}>DIGITAL LEGACY GUIDE</p>
-            <h1 className={styles.heroTitle}>
-              Make sense of the digital records left behind.
-            </h1>
-            <p>
-              Find official guidance for downloading data, deleting accounts, and preserving profiles as memorials.
-            </p>
-            <form className={`${styles.quickSearch} ${styles.heroSearch}`} onSubmit={submit}>
-              <label htmlFor="quick-company">Search companies or services</label>
-              <div>
-                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
-                <input id="quick-company" type="search" enterKeyHint="search" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
-                <button type="submit">Search</button>
-              </div>
-            </form>
-            <div className={`${styles.popularServices} ${step === "audience" ? styles.desktopPopular : ""}`} aria-label="Popular services">
-              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
-                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
-              ))}
-              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
-            </div>
-          </div>
-          <div className={styles.lightCanvas} aria-hidden="true">
-            <span className={styles.lightMint} />
-            <span className={styles.lightBlue} />
-            <span className={styles.lightCream} />
-            <span className={styles.lightCore} />
-            <i className={styles.lightRing} />
-          </div>
-        </div>
-      </section>
+      <section className={`${styles.hero} ${styles.compactHero}`}><div className="container"><div className={styles.heroContent}><h1>We help you manage the digital records left behind.</h1><p>Find official guidance on account deletion, data downloads, and memorial profiles.</p></div></div></section>
 
       <HomeWizardStage step={step} scrollOnChange={scrollOnChange}>
       {step === "audience" && <section className={styles.start}>
@@ -182,12 +148,7 @@ export default function EnglishHomePage() {
             ))}
           </div>
           <button type="button" className={styles.unsureLink} onClick={() => chooseAudience("unsure")}>I don’t know where to start <ChevronIcon /></button>
-          <div className={`${styles.popularServices} ${styles.mobilePopular}`} aria-label="Popular services">
-              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
-                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
-              ))}
-              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
-            </div>
+          
           <p className={styles.privacyNote}>Your progress is saved only on this device. No personal data or documents are collected.</p>
         </div>
       </section>}
@@ -299,7 +260,7 @@ export default function EnglishHomePage() {
 
           <div className={styles.serviceList}>
             {ordered.map((s) => {
-              const status = goal ? (s.support[goal] as Support) : "확인 필요";
+              const status = goal ? (serviceSupport(s,goal,audience)) : "확인 필요";
               const context = new URLSearchParams();
               if (audience) context.set("audience", audience);
               if (goal) context.set("goal", goal);
@@ -342,6 +303,19 @@ export default function EnglishHomePage() {
         </div>
       </section>}
       </HomeWizardStage>
+<section className={styles.homeDirectorySearch}><div className={styles.narrow}><form className={`${styles.quickSearch} ${styles.heroSearch}`} onSubmit={submit}>
+              <label htmlFor="quick-company">Search companies or services</label>
+              <div>
+                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
+                <input id="quick-company" type="search" enterKeyHint="search" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
+                <button type="submit">Search</button>
+              </div>
+            </form><div className={`${styles.popularServices}`} aria-label="Popular services">
+              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
+                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
+              ))}
+              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
+            </div></div></section>
       {step === "audience" && <ProgressSummary locale="en" />}
 
       {(audience || goal) && (
@@ -438,4 +412,5 @@ function SafeGuide({ onStart, onBack }: { onStart: () => void; onBack: () => voi
     </div>
   );
 }
+
 

@@ -1,3 +1,4 @@
+import { getAddedSteps } from "./new-company-content";
 import type {ApplicationStep} from "@/components/ApplicationStepsView";
 import type {CompanyPolicy} from "@/lib/types";
 
@@ -10,6 +11,8 @@ const links:Record<string,Partial<Record<"download"|"delete"|"deceased"|"memoria
 };
 
 export function getCompanySteps(company:CompanyPolicy):ApplicationStep[]{
+  const added = getAddedSteps(company.slug);
+  if (added) return added;
   const name=names[company.slug]??company.company;
   const fallback=company.policyLink??"/services";
   const urls=links[company.slug]??{};
@@ -39,3 +42,4 @@ export function getCompanySteps(company:CompanyPolicy):ApplicationStep[]{
     ...(company.memorialAccount==="yes"?[{id:5,company:name,journey:"post_death" as const,link_type:"request",title:`${name} 추모 계정 전환`,description:"고인의 계정을 추모 상태로 보존하는 공식 절차를 확인해요.",url:urls.memorial??urls.deceased??fallback,required_documents:documents,sort_order:3,notes:memorialNotes[company.slug]??"추모 계정의 기능과 관리 권한은 서비스 정책에 따라 제한돼요."}]:[])
   ];
 }
+
