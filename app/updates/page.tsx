@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PolicyUpdatesTable from "@/components/PolicyUpdatesTable";
 import { policyUpdates } from "@/lib/policy-updates";
 import { pageMetadata } from "@/lib/seo";
 import styles from "../PolicyPages.module.css";
@@ -12,25 +13,15 @@ export const metadata: Metadata = pageMetadata({
 
 export default function UpdatesPage() {
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.updatesPage}`}>
       <div className="container">
-        <header className={styles.header}>
-          <p className={styles.eyebrow}>변경 내역</p>
+        <header className={`${styles.header} ${styles.updatesHeader}`}>
+
           <h1>정책 업데이트</h1>
-          <p>회사별 디지털 유산 정책의 확인과 로그아웃 운영 정책의 변경 내역을 투명하게 기록합니다.</p>
+          <p>회사별 정책 확인 및 변경 내역입니다. 항목을 선택하면 상세 내용을 볼 수 있어요.</p>
         </header>
-        <div className={styles.updates}>
-          {policyUpdates.map((update) => (
-            <article className={styles.update} key={`${update.date}-${update.title.ko}`}>
-              <time dateTime={update.date}>{update.date.replaceAll("-", ".")}</time>
-              <div>
-                <span className={styles.tag}>{update.category.ko}</span>
-                <h2>{update.title.ko}</h2>
-                <p>{update.summary.ko}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <PolicyUpdatesTable updates={policyUpdates} locale="ko" />
+      
       </div>
     </main>
   );
