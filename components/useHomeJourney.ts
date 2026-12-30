@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { emptyJourney, homeStep, journeyHash, normalizeJourney, previousJourney, restoreJourney, type HomeJourney } from "@/lib/home-journey";
-import type { Audience, Goal } from "@/lib/scenario-rules";
+import type { Audience } from "@/lib/scenario-rules";
 
 export function useHomeJourney(_english = false) {
   // Language does not change the URL-based navigation behavior.
@@ -38,8 +38,6 @@ export function useHomeJourney(_english = false) {
   return {
     audience: state.audience, goal: state.goal, showSafeGuide: state.safe, step: homeStep(state), scrollOnChange,
     chooseAudience: (audience: Audience) => navigate({ audience, goal: null, safe: false, viaSafe: false }),
-    chooseGoal: (goal: Goal) => navigate({ ...state, goal, safe: false, viaSafe: state.safe || state.viaSafe }),
-    openSafeGuide: () => navigate({ audience: "unsure", goal: null, safe: true, viaSafe: true }),
     goBack: () => {
       const previous = previousJourney(state);
       const saved = window.history.state?.logoutGuideBack;

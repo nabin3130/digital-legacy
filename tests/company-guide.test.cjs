@@ -214,3 +214,32 @@ test('focused Apple guidance keeps the overview on entry, moves source below and
     } finally { await close(); }
   }
 });
+
+test('guided entry keeps the selected situation, opens topics first, and restores the same list after viewing instructions', async () => {
+  const { companies } = require('../lib/data.ts');
+  const { getCompanySteps } = require('../lib/company-guidance.ts');
+  for(const english of [false,true]) for(const slug of ['apple','google','naver','kakao','microsoft']) for(const preferredAudience of ['mine','deceased']){
+    const prefix=english?'English':'';
+    const base=`/${english?'en/':''}company/${slug}`;
+    const special=['apple','google','naver'].includes(slug);
+    const component=special?`${prefix}${slug[0].toUpperCase()+slug.slice(1)}AccountFlow`:`${prefix}CompanyAccountFlow`;
+    const company=companies.find(item=>item.slug===slug);
+    const steps=getCompanySteps(company);
+    const props=special?{}:{company,preDeathSteps:steps.filter(s=>s.journey==='pre_death'),postDeathSteps:steps.filter(s=>s.journey==='post_death')};
+    const presentation={preferredAudience,overview:h('p',null,'overview'),identity:h('h1',null,slug),source:h('footer',null,'source')};
+    const {host,close}=await mount(component,base+'?topics='+preferredAudience,props,presentation);
+    try{
+      assert.equal(host.querySelector('[data-guide-detail]'),null);
+      assert.match(host.querySelector('[data-guide-topics-heading]').textContent,preferredAudience==='mine'?/내 계정|Plan ahead/:/고인의 계정|deceased/);
+      assert.equal(host.querySelector('details').open,false);
+      const first=host.querySelector('ul li button');
+      assert.ok(first);
+      await settle(()=>first.click());
+      assert.ok(host.querySelector('[data-guide-detail]'));
+      assert.equal(new URLSearchParams(window.location.hash.slice(1)).get('account'),preferredAudience);
+      await settle(()=>host.querySelector('section > button').click());
+      assert.equal(host.querySelector('[data-guide-detail]'),null);
+      assert.equal(new URLSearchParams(window.location.search).get('topics'),preferredAudience);
+    }finally{await close();}
+  }
+});

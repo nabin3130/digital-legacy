@@ -54,7 +54,6 @@ function Harness({ english }) {
     h(Stage, { step: journey.step, scrollOnChange: journey.scrollOnChange },
       h('section', null, h('h2', null, journey.step),
         h('button', { onClick: () => journey.chooseAudience('mine') }, 'audience'),
-        h('button', { onClick: () => journey.chooseGoal('download') }, 'goal'),
         h('button', { onClick: journey.goBack }, 'back'))),
     h('button', { onClick: journey.resetJourney }, 'reset'));
 }
@@ -82,15 +81,11 @@ for (const english of [false, true]) test(`${english ? 'EN' : 'KO'}: old stored 
     await settle(() => host.querySelectorAll('button')[0].click());
     await finishTransition();
     assert.ok(stageScrolls > 0);
-    assert.equal(document.activeElement.textContent, 'goal');
+    assert.equal(document.activeElement.textContent, 'services');
     assert.equal(window.location.hash, '#audience=mine');
     assert.equal(localStorage.getItem(key), null, 'selecting a path must not persist progress');
-    await settle(() => host.querySelectorAll('button')[1].click());
-    await finishTransition();
-    assert.equal(document.activeElement.textContent, 'services');
-    assert.equal(localStorage.getItem(key), null, 'selecting a goal must not persist progress');
     const scrolls = stageScrolls;
-    await settle(() => host.querySelectorAll('button')[3].click());
+    await settle(() => host.querySelectorAll('button')[2].click());
     await finishTransition();
     assert.equal(localStorage.getItem(key), null);
     assert.equal(window.location.pathname, pathname);
@@ -112,10 +107,10 @@ for (const reduce of [false, true]) test(`audience hash hydration is silent; lat
   try {
     await settle(() => root.render(h(Harness)));
     await finishTransition();
-    assert.equal(host.querySelector('[data-wizard-step]').dataset.wizardStep, 'safe');
+    assert.equal(host.querySelector('[data-wizard-step]').dataset.wizardStep, 'services');
     assert.equal(stageScrolls, 0); assert.equal(topScrolls, 0);
     assert.notEqual(document.activeElement, host.querySelector('h2'));
-    for (const [hash, step] of [['#audience=mine&goal=download', 'services'], ['#audience=mine', 'goal'], ['', 'audience']]) {
+    for (const [hash, step] of [['', 'audience'], ['#audience=mine&goal=download', 'services'], ['', 'audience']]) {
       window.history.replaceState(null, '', '/' + hash);
       await settle(() => window.dispatchEvent(new dom.window.PopStateEvent('popstate')));
       await finishTransition();
@@ -125,4 +120,35 @@ for (const reduce of [false, true]) test(`audience hash hydration is silent; lat
     assert.ok(stageScrolls > 0);
     assert.equal(window.location.hash, '');
   } finally { reduceMotion = false; await settle(() => root.unmount()); host.remove(); }
+});
+
+test('real home screens open search directly, hide the hero and preserve the selected situation in company links', async()=>{
+  global.self=dom.window;
+  const HomeGuide=require('../components/HomeGuide.tsx').default;
+  reduceMotion=true;
+  for(const locale of ['ko','en']) for(const audience of ['mine','deceased']){
+    const pathname=locale==='en'?'/en':'/';
+    window.history.replaceState(null,'',pathname);
+    const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+    try{
+      await settle(()=>root.render(h(HomeGuide,{locale})));
+      assert.ok(host.querySelector('#home-policy-heading'));
+      assert.equal(host.querySelector('#home-service-search'),null);
+      await settle(()=>host.querySelectorAll('main button')[audience==='mine'?0:1].click());
+      await finishTransition();
+      assert.equal(host.querySelector('#home-policy-heading'),null);
+      assert.equal(host.querySelectorAll('h1').length,1);
+      assert.doesNotMatch(host.querySelector('h1').textContent,/남겨진 디지털 기록|digital records left behind/);
+      assert.equal(host.querySelector('ol'),null);
+      const input=host.querySelector('#home-service-search');
+      assert.ok(input);
+      assert.equal(host.querySelectorAll('a[href*="?topics="]').length,8);
+      input.focus();
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(input,'ㄴㅇㅂ');
+      await settle(()=>input.dispatchEvent(new dom.window.InputEvent('input',{bubbles:true,data:'ㄴㅇㅂ'})));
+      assert.equal(host.querySelectorAll('a[href*="?topics="]').length,1);
+      assert.equal(host.querySelector('a[href*="?topics="]').getAttribute('href'),`${locale==='en'?'/en':''}/company/naver?topics=${audience}`);
+    }finally{await settle(()=>root.unmount());host.remove();}
+  }
+  reduceMotion=false;
 });

@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EnglishCompanyPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const requestedAudience = (await searchParams).audience;
+  const query = await searchParams;
+  const requestedAudience = query.audience;
+  const preferredAudience = query.topics === "mine" || query.topics === "deceased" ? query.topics : null;
   const initialAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
   if (slug === "facebook") redirect("/en/company/meta");
   const company = companies.find((item) => item.slug === slug);
@@ -34,7 +36,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyGuidePage company={company} locale="en">
+          <CompanyGuidePage preferredAudience={preferredAudience} company={company} locale="en">
             <EnglishGoogleAccountFlow initialAudience={initialAudience} />
           </CompanyGuidePage>
         </div>
@@ -46,7 +48,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyGuidePage company={company} locale="en">
+          <CompanyGuidePage preferredAudience={preferredAudience} company={company} locale="en">
             <EnglishAppleAccountFlow initialAudience={initialAudience} />
           </CompanyGuidePage>
         </div>
@@ -58,7 +60,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyGuidePage company={company} locale="en">
+          <CompanyGuidePage preferredAudience={preferredAudience} company={company} locale="en">
             <EnglishNaverAccountFlow initialAudience={initialAudience} />
           </CompanyGuidePage>
         </div>
@@ -69,7 +71,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
   return (
     <main className={styles.companyPage}>
       <div className="container">
-        <CompanyGuidePage company={company} locale="en">
+        <CompanyGuidePage preferredAudience={preferredAudience} company={company} locale="en">
             <EnglishCompanyAccountFlow initialAudience={initialAudience} company={company} />
           </CompanyGuidePage>
       </div>

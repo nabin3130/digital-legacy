@@ -35,3 +35,6 @@
 .otherTopics nav{padding:12px 0;background:transparent}
 .otherTopics button:focus-visible,.otherTopics summary:focus-visible{outline:3px solid var(--ocean);outline-offset:2px}
 @media(max-width:640px){.entryOverview{margin-bottom:18px}.focusedShell .back{margin-bottom:4px}}
+
+.singleGroup{grid-template-columns:minmax(0,1fr)}
+.backLink{display:inline-flex;align-items:center}
