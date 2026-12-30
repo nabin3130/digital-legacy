@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { HomeStep } from "@/lib/home-journey";
 import styles from "./HomeWizardStage.module.css";
 
-const order: HomeStep[] = ["audience", "goal", "safe", "services"];
+const order: HomeStep[] = ["audience", "services"];
 
 export default function HomeWizardStage({ step, scrollOnChange = true, children }: { step: HomeStep; scrollOnChange?: boolean; children: ReactNode }) {
   const [renderedStep, setRenderedStep] = useState(step);
@@ -33,7 +33,7 @@ export default function HomeWizardStage({ step, scrollOnChange = true, children 
     let enterTimer: ReturnType<typeof setTimeout>;
     let focusFrame: number | undefined;
     const focus = () => {
-      const heading = root.current?.querySelector<HTMLElement>("h2, h3");
+      const heading = root.current?.querySelector<HTMLElement>("h1, h2, h3");
       if (!heading) return;
       heading.tabIndex = -1;
       root.current?.scrollIntoView({ behavior: "instant", block: "start" });

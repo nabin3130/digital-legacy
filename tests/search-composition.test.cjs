@@ -110,13 +110,13 @@ test('a same-step parent update cannot cancel an entering screen timer; reduced 
   const screen = (step, label) => h(Stage, { step }, h('section', null, h('h2', null, label), h('input', { defaultValue: '' })));
   try {
     await settle(() => root.render(screen('audience', '상황')));
-    await settle(() => root.render(screen('goal', '목적')));
+    await settle(() => root.render(screen('services', '서비스')));
     await settle(() => new Promise(resolve => setTimeout(resolve, 150)));
-    await settle(() => root.render(screen('goal', '목적 갱신')));
+    await settle(() => root.render(screen('services', '서비스 갱신')));
     await settle(() => new Promise(resolve => setTimeout(resolve, 150)));
     assert.equal(host.querySelector('[inert]'), null);
     assert.equal(host.querySelectorAll('section').length, 1);
-    assert.equal(document.activeElement.textContent, '목적 갱신');
+    assert.equal(document.activeElement.textContent, '서비스 갱신');
     reduceMotion = true;
     await settle(() => root.render(screen('audience', '상황')));
     assert.equal(host.querySelector('[data-wizard-step]').dataset.wizardStep, 'audience');

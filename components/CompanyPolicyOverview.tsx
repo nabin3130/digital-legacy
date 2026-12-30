@@ -1,6 +1,6 @@
 import type { CompanyPolicy } from "@/lib/types";
 import type { ReactNode } from "react";
-import { CompanyGuidePresentation } from "./CompanyGuideShell";
+import { CompanyGuidePresentation, type GuideAudience } from "./CompanyGuideShell";
 import Link from "next/link";
 import styles from "./CompanySummary.module.css";
 import { companyEnglish } from "@/lib/company-en";
@@ -106,8 +106,9 @@ export default function CompanyPolicyOverview({ company, locale = "ko", variant 
 }
 
 /** Pass server-rendered content into the guide so navigation state alone controls its placement. */
-export function CompanyGuidePage({ company, locale = "ko", children }: { company: CompanyPolicy; locale?: "ko" | "en"; children: ReactNode }) {
+export function CompanyGuidePage({ company, locale = "ko", preferredAudience, children }: { company: CompanyPolicy; locale?: "ko" | "en"; preferredAudience?: GuideAudience | null; children: ReactNode }) {
   return <CompanyGuidePresentation
+    preferredAudience={preferredAudience}
     overview={<CompanyPolicyOverview company={company} locale={locale} />}
     identity={<CompanyPolicyOverview company={company} locale={locale} variant="identity" />}
     source={<CompanyPolicyOverview company={company} locale={locale} variant="source" />}

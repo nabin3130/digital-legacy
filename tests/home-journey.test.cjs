@@ -10,27 +10,27 @@ require.extensions['.ts'] = (module, filename) => {
   });
   module._compile(output.outputText, filename);
 };
-const { emptyJourney, normalizeJourney, previousJourney, homeStep, journeyHash, journeyFromHash, companyJourneyHref, restoreJourney } = require('../lib/home-journey.ts');
+const { emptyJourney, normalizeJourney, previousJourney, homeStep, journeyHash, journeyFromHash, companyJourneyHref, companyTopicsHref, restoreJourney } = require('../lib/home-journey.ts');
 
 test('normal journey exposes a single logical step and goes back without an external history entry', () => {
   const audience = normalizeJourney({ audience: 'deceased' });
   const services = normalizeJourney({ ...audience, goal: 'delete' });
   assert.equal(homeStep(emptyJourney), 'audience');
-  assert.equal(homeStep(audience), 'goal');
+  assert.equal(homeStep(audience), 'services');
   assert.equal(homeStep(services), 'services');
-  assert.deepEqual(previousJourney(services), audience);
+  assert.deepEqual(previousJourney(services), emptyJourney);
   assert.deepEqual(previousJourney(audience), emptyJourney);
 });
 
-test('SafeGuide survives reload, then services goes back to safe, goals and audience', () => {
+test('legacy safe and goal links now reach the same service picker', () => {
   const safe = journeyFromHash('#audience=unsure&guide=safe');
-  assert.equal(homeStep(safe), 'safe');
+  assert.equal(homeStep(safe), 'services');
   const services = normalizeJourney({ ...safe, goal: 'download', safe: false });
   assert.equal(journeyHash(services), '#audience=unsure&goal=download&via=safe');
   assert.deepEqual(journeyFromHash(journeyHash(services)), services);
-  assert.deepEqual(previousJourney(services), safe);
+  assert.deepEqual(previousJourney(services), emptyJourney);
   const goals = previousJourney(safe);
-  assert.equal(homeStep(goals), 'goal');
+  assert.equal(homeStep(goals), 'audience');
   assert.deepEqual(previousJourney(goals), emptyJourney);
 });
 
@@ -60,5 +60,11 @@ test('first load uses only the URL; empty and legacy start links start fresh', (
   assert.deepEqual(restoreJourney(''), emptyJourney);
   assert.deepEqual(restoreJourney('#start'), emptyJourney);
   assert.equal(restoreJourney('#audience=mine&goal=download').audience, 'mine');
-  assert.equal(homeStep(restoreJourney('#audience=unsure&guide=safe')), 'safe');
+  assert.equal(homeStep(restoreJourney('#audience=unsure&guide=safe')), 'services');
+});
+
+test('new service links open the relevant topic list without preselecting a procedure', () => {
+  assert.equal(companyTopicsHref('apple','mine'), '/company/apple?topics=mine');
+  assert.equal(companyTopicsHref('google','deceased',true), '/en/company/google?topics=deceased');
+  assert.equal(companyTopicsHref('naver','unsure'), '/company/naver');
 });

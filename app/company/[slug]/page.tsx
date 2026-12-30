@@ -34,7 +34,9 @@ export default async function CompanyPage({
   searchParams,
 }: CompanyPageProps) {
   const { slug } = await params;
-  const requestedAudience = (await searchParams).audience;
+  const query = await searchParams;
+  const requestedAudience = query.audience;
+  const preferredAudience = query.topics === "mine" || query.topics === "deceased" ? query.topics : null;
   const initialAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
   if (slug === "facebook") redirect("/company/meta");
   const companyPolicy = companies.find((company) => company.slug === slug);
@@ -45,7 +47,7 @@ export default async function CompanyPage({
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyGuidePage company={companyPolicy}>
+          <CompanyGuidePage preferredAudience={preferredAudience} company={companyPolicy}>
             <GoogleAccountFlow initialAudience={initialAudience} />
           </CompanyGuidePage>
         </div>
@@ -57,7 +59,7 @@ export default async function CompanyPage({
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyGuidePage company={companyPolicy}>
+          <CompanyGuidePage preferredAudience={preferredAudience} company={companyPolicy}>
             <AppleAccountFlow initialAudience={initialAudience} />
           </CompanyGuidePage>
         </div>
@@ -69,7 +71,7 @@ export default async function CompanyPage({
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyGuidePage company={companyPolicy}>
+          <CompanyGuidePage preferredAudience={preferredAudience} company={companyPolicy}>
             <NaverAccountFlow initialAudience={initialAudience} />
           </CompanyGuidePage>
         </div>
@@ -90,7 +92,7 @@ export default async function CompanyPage({
   return (
     <main className={styles.companyPage}>
       <div className="container">
-        <CompanyGuidePage company={companyPolicy}>
+        <CompanyGuidePage preferredAudience={preferredAudience} company={companyPolicy}>
             <CompanyAccountFlow
           initialAudience={initialAudience}
           company={companyPolicy}

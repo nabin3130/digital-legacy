@@ -13,7 +13,7 @@ export function localizedPath(pathname: string, locale: "ko" | "en", search = ""
   const next = new URLSearchParams();
   if (base === "/services" && source.has("q")) next.set("q", source.get("q")!);
   if (base.startsWith("/company/")) {
-    for (const key of ["audience", "goal"]) if (source.has(key)) next.set(key, source.get(key)!);
+    for (const key of ["audience", "goal", "topics"]) if (source.has(key)) next.set(key, source.get(key)!);
   }
   // Special flows use the same route identifiers in both languages. Generic IDs differ.
   const keepHash = /^\/company\/(apple|google|naver)$/.test(base) || (base === "/prepare" && hash === "#documents") || (base === "/" && (hash === "#start" || new URLSearchParams(hash.slice(1)).has("audience")));

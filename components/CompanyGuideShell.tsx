@@ -5,12 +5,12 @@ import { createContext, useContext, useRef, type ReactNode } from "react";
 import { ChevronIcon } from "@/components/GuideIcons";
 import styles from "./CompanyGuideShell.module.css";
 
-type GuidePresentation = { overview: ReactNode; identity: ReactNode; source: ReactNode };
+type GuidePresentation = { overview: ReactNode; identity: ReactNode; source: ReactNode; preferredAudience?: GuideAudience | null };
 const PresentationContext = createContext<GuidePresentation | null>(null);
 
 /** Server-rendered company information is placed according to the current help state. */
-export function CompanyGuidePresentation({ overview, identity, source, children }: GuidePresentation & { children: ReactNode }) {
-  return <PresentationContext.Provider value={{ overview, identity, source }}>{children}</PresentationContext.Provider>;
+export function CompanyGuidePresentation({ overview, identity, source, preferredAudience, children }: GuidePresentation & { children: ReactNode }) {
+  return <PresentationContext.Provider value={{ overview, identity, source, preferredAudience }}>{children}</PresentationContext.Provider>;
 }
 
 export type GuideAudience = "mine" | "deceased";
@@ -40,6 +40,8 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
   const presentation = useContext(PresentationContext);
   const en = locale === "en";
   const groups = ["mine", "deceased"] as const;
+  const preferred = presentation?.preferredAudience ?? null;
+  const prefix = en ? "/en" : "";
   const showingDetail = audience !== null && selectedRouteId !== undefined &&
     routes[audience].some(route => route.id === selectedRouteId);
   const groupTitle = (group: GuideAudience) => en
@@ -63,13 +65,18 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
   }
   function reset() {
     onReset();
+    if (preferred) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("topics", preferred);
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
     focusHeading("[data-guide-topics-heading]");
   }
 
-  function topicGroups(compact: boolean) {
-    return groups.map(group => (
+  function topicGroups(compact: boolean, visibleGroups: readonly GuideAudience[] = groups, hideHeading = false) {
+    return visibleGroups.map(group => (
       <div className={compact ? styles.menuGroup : styles.topicGroup} key={group}>
-        <h3>{groupTitle(group)}</h3>
+        {!hideHeading && <h3>{groupTitle(group)}</h3>}
         {routes[group].length > 0 ? (
           <ul className={styles.topicList}>
             {routes[group].map(route => (
@@ -95,17 +102,29 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
     <section ref={root} className={`${styles.shell} ${showingDetail ? styles.focusedShell : ""}`} aria-label={en ? `${companyName} help` : `${companyName} 도움말`}>
       {!showingDetail ? (
         <>
-          {presentation && <div className={styles.entryOverview}>{presentation.overview}</div>}
+          {preferred ? (
+            <>
+              <Link className={`${styles.back} ${styles.backLink}`} href={`${prefix || "/"}#audience=${preferred}`}>← {en ? "Choose another service" : "다른 서비스 선택하기"}</Link>
+              {presentation?.identity}
+            </>
+          ) : presentation && <div className={styles.entryOverview}>{presentation.overview}</div>}
           <h2 data-guide-topics-heading tabIndex={-1} className={styles.title}>
-            {en ? "What would you like help with?" : "어떤 도움이 필요하세요?"}
+            {preferred ? groupTitle(preferred) : en ? "What would you like help with?" : "어떤 도움이 필요하세요?"}
           </h2>
-          <div className={styles.topicGrid}>{topicGroups(false)}</div>
+          <div className={`${styles.topicGrid} ${preferred ? styles.singleGroup : ""}`}>
+            {topicGroups(false, preferred ? [preferred] : groups, Boolean(preferred))}
+          </div>
+          {preferred && <details className={styles.otherTopics}>
+            <summary>{en ? "View help for the other situation" : "다른 상황의 도움 항목 보기"}</summary>
+            <div className={styles.topicGrid + " " + styles.singleGroup}>{topicGroups(false, [preferred === "mine" ? "deceased" : "mine"])}</div>
+          </details>}
           <div className={styles.documents}>
             <span>{en ? "Check commonly requested documents before applying." : "신청 전에 공통 준비서류를 확인하세요."}</span>
             <Link href={en ? "/en/prepare#documents" : "/prepare#documents"}>
               {en ? "View required documents" : "준비서류 보기"} <ChevronIcon />
             </Link>
           </div>
+          {preferred && presentation?.source}
         </>
       ) : (
         <>

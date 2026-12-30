@@ -329,3 +329,29 @@
 .policyOverviewLink{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:8px;padding:4px 10px;color:#1f5a49;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .policyOverviewLink:focus-visible{outline:2px solid #1f5a49;outline-offset:3px}
 @media(max-width:640px){.policyOverview{padding:16px 0 20px}.policyOverview h2{margin-bottom:10px;font-size:20px}.policyMetrics{gap:6px}.policyMetrics>div{padding:12px 5px;gap:5px}.policyMetrics dt{font-size:12px}.policyMetrics dd{font-size:30px}.policyOverviewLink{margin-top:4px;font-size:14px}}
+
+/* Task-first service picker: no repeated hero, progress rail, or oversized list rows. */
+.servicePicker{padding:20px 0 38px;background:#fbfcfa}
+.pickerBack{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:#245a49;font:inherit;font-weight:700;cursor:pointer}
+.pickerContext{margin:8px 0 4px;color:#365c4d;font-size:14px;font-weight:700}
+.servicePicker h1{margin:0 0 16px;color:#18211d;font-size:clamp(25px,3.2vw,36px);line-height:1.3;letter-spacing:-.04em;overflow-wrap:anywhere}
+.pickerSearch label{display:block;margin-bottom:6px;color:#254e40;font-size:14px;font-weight:700}
+.pickerInput{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:1px solid #a9bdb1;border-radius:10px;background:#fff}
+.pickerInput>span{display:inline-flex;flex:none;color:#20594a}.pickerInput svg{width:20px;height:20px}
+.pickerInput:focus-within{outline:2px solid #1f5a49;outline-offset:2px}
+.pickerInput input{width:100%;min-width:0;min-height:48px;padding:8px 0;border:0;outline:none;background:transparent;color:#18211d;font:inherit;font-size:16px}
+.pickerInput input::-webkit-search-cancel-button{display:none}
+.pickerInput button{min-width:44px;min-height:44px;flex:none;margin-right:-6px;border:0;background:none;color:#20594a;font-size:24px;cursor:pointer}
+.pickerCount{margin:12px 0 7px;color:#53615a;font-size:14px;font-weight:650}
+.pickerList{margin:0;padding:0;list-style:none;border:1px solid #d2dcd5;border-radius:12px;background:#fff;overflow:hidden}
+.pickerList li+li{border-top:1px solid #dce4de}
+.pickerRow{display:grid;grid-template-columns:32px minmax(0,1fr) 20px;gap:12px;align-items:center;min-height:56px;padding:10px 14px;color:#18211d;text-decoration:none}
+.pickerRow img{width:32px;height:32px;object-fit:contain;border-radius:5px}
+.pickerRow strong{font-size:16px;overflow-wrap:anywhere}
+.pickerRow>span{display:flex;color:#20594a}.pickerRow svg{width:18px;height:18px}
+.pickerRow:hover{background:#edf3ef}.pickerRow:focus-visible{outline:3px solid #1f5a49;outline-offset:-3px}
+.pickerEmpty{text-align:center;padding:20px 12px;border:1px solid #d2dcd5;border-radius:10px;background:#fff}
+.pickerMore,.pickerEmpty button{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border:1px solid #a9bdb1;border-radius:8px;background:#fff;color:#245a49;font:inherit;font-weight:700;cursor:pointer}
+.pickerEmpty p{margin:0;color:#53615a}.pickerEmpty button{width:auto;margin:12px auto 0}
+.pickerBack:focus-visible,.pickerInput button:focus-visible,.pickerMore:focus-visible,.pickerEmpty button:focus-visible{outline:2px solid #1f5a49;outline-offset:2px}
+@media(max-width:640px){.servicePicker{padding:12px 0 24px}.pickerContext{margin:5px 0 3px}.servicePicker h1{font-size:24px;margin-bottom:12px}.pickerRow{min-height:54px;padding:9px 12px;gap:10px}}
