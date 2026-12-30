@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import styles from "@/components/CompanySummary.module.css";
 import type { Metadata } from "next";
-import CompanyPolicyOverview from "@/components/CompanyPolicyOverview";
+import { CompanyGuidePage } from "@/components/CompanyPolicyOverview";
 import EnglishGoogleAccountFlow from "@/components/EnglishGoogleAccountFlow";
 import EnglishAppleAccountFlow from "@/components/EnglishAppleAccountFlow";
 import EnglishNaverAccountFlow from "@/components/EnglishNaverAccountFlow";
@@ -34,8 +34,9 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyPolicyOverview company={company} locale="en" />
-          <EnglishGoogleAccountFlow initialAudience={initialAudience} />
+          <CompanyGuidePage company={company} locale="en">
+            <EnglishGoogleAccountFlow initialAudience={initialAudience} />
+          </CompanyGuidePage>
         </div>
       </main>
     );
@@ -45,8 +46,9 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyPolicyOverview company={company} locale="en" />
-          <EnglishAppleAccountFlow initialAudience={initialAudience} />
+          <CompanyGuidePage company={company} locale="en">
+            <EnglishAppleAccountFlow initialAudience={initialAudience} />
+          </CompanyGuidePage>
         </div>
       </main>
     );
@@ -56,8 +58,9 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyPolicyOverview company={company} locale="en" />
-          <EnglishNaverAccountFlow initialAudience={initialAudience} />
+          <CompanyGuidePage company={company} locale="en">
+            <EnglishNaverAccountFlow initialAudience={initialAudience} />
+          </CompanyGuidePage>
         </div>
       </main>
     );
@@ -66,8 +69,9 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
   return (
     <main className={styles.companyPage}>
       <div className="container">
-        <CompanyPolicyOverview company={company} locale="en" />
-        <EnglishCompanyAccountFlow initialAudience={initialAudience} company={company} />
+        <CompanyGuidePage company={company} locale="en">
+            <EnglishCompanyAccountFlow initialAudience={initialAudience} company={company} />
+          </CompanyGuidePage>
       </div>
     </main>
   );

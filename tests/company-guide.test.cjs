@@ -28,17 +28,17 @@ Module._resolveFilename = function (name, ...args) {
 const React = require('react');
 const { act, createElement: h } = React;
 const { createRoot } = require('react-dom/client');
-const { selectedGuideRoute } = require('../components/CompanyGuideShell.tsx');
+const { selectedGuideRoute, CompanyGuidePresentation } = require('../components/CompanyGuideShell.tsx');
 async function settle(callback = () => {}) {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   try { await act(callback); } finally { global.IS_REACT_ACT_ENVIRONMENT = false; }
 }
-async function mount(name, url, props = {}) {
+async function mount(name, url, props = {}, presentation = null) {
   window.history.replaceState(null, '', url);
   const host = document.createElement('div'); document.body.append(host);
   const root = createRoot(host);
   const Component = require(`../components/${name}.tsx`).default;
-  await settle(() => root.render(h(Component, props)));
+  await settle(() => root.render(presentation ? h(CompanyGuidePresentation, presentation, h(Component, props)) : h(Component, props)));
   return { host, close: async () => { await settle(() => root.unmount()); host.remove(); } };
 }
 function menu(host) { return host.querySelector('nav'); }
@@ -61,12 +61,17 @@ for (const prefix of ['', 'English']) for (const company of ['Google', 'Apple', 
       const buttons = [...host.querySelectorAll('button')];
       await settle(() => buttons[0].click());
       assert.ok(menu(host));
+      assert.equal(host.querySelector('details:has(nav)').open, false, 'other topics are collapsed by default');
+      assert.ok(host.querySelector('[data-guide-detail]').compareDocumentPosition(menu(host)) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
       assert.ok(current(host));
       assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       assert.equal(host.querySelector('select'), null);
       const groups = menu(host).querySelectorAll('ul');
+      menu(host).closest('details').open = true;
       await settle(() => groups[0].querySelectorAll('button')[1].click());
+      assert.equal(menu(host).closest('details').open, false);
       assert.equal(current(host), groups[0].querySelectorAll('button')[1]);
+      menu(host).closest('details').open = true;
       await settle(() => groups[1].querySelector('button').click());
       assert.equal(current(host), groups[1].querySelector('button'));
       assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
@@ -174,4 +179,36 @@ test('December policy review: focused Meta, Instagram, Samsung and Kakao guidanc
   assert.match(companyEnglish.instagram.deceased.find(action => action.id === 'download').guidance, /permission in advance/);
   assert.match(companyEnglish.samsung.mine.find(action => action.id === 'inactivity-policy').guidance, /24 months.*12 months/);
   assert.match(companyEnglish.kakao.deceased.find(action => action.id === 'balance').guidance, /copy of a bankbook/);
+});
+
+test('focused Apple guidance keeps the overview on entry, moves source below and shows ordered steps', async () => {
+  for (const prefix of ['', 'English']) {
+    const base = `/${prefix ? 'en/' : ''}company/apple`;
+    const presentation = {
+      overview: h('div', {id:'full-overview'}, 'Full overview'),
+      identity: h('div', {id:'company-identity'}, 'Apple'),
+      source: h('footer', {id:'company-source'}, 'Source details'),
+    };
+    const { host, close } = await mount(`${prefix}AppleAccountFlow`, base, {}, presentation);
+    try {
+      assert.ok(host.querySelector('#full-overview'));
+      assert.equal(host.querySelector('#company-identity'), null);
+      await settle(() => host.querySelector('button').click());
+      const article = host.querySelector('[data-guide-detail] > article');
+      assert.ok(article);
+      assert.equal(host.querySelector('#full-overview'), null);
+      assert.ok(host.querySelector('#company-identity'));
+      assert.ok(article.compareDocumentPosition(host.querySelector('#company-source')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      assert.ok(article.querySelector('ol li'));
+      const faq = article.querySelector('details');
+      assert.ok(faq);
+      assert.equal(faq.open,false);
+      assert.ok(faq.querySelector('ul li'));
+      assert.ok(article.querySelector('a[href*="102631"]'));
+      assert.ok(article.querySelector('h3'));
+      await settle(() => host.querySelector('section > button').click());
+      assert.ok(host.querySelector('#full-overview'));
+      assert.equal(host.querySelector('#company-source'),null);
+    } finally { await close(); }
+  }
 });

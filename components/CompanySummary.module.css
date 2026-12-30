@@ -22,3 +22,14 @@
   .services li{font-size:14px}
   .identity>div{min-width:0;overflow-wrap:anywhere}
 }
+
+/* Compact company identity and source information for a selected help topic. */
+.compactIdentity{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;color:#53665d;font-size:14px;line-height:1.5}
+.compactIdentity a{display:inline-flex;align-items:center;min-height:44px;color:#276557;text-underline-offset:3px;text-decoration:underline}
+.compactIdentity img{width:24px;height:24px;object-fit:contain;flex:none}
+.compactIdentity h1{margin:0;color:#17211c;font-size:16px;line-height:1.5;font-weight:750;letter-spacing:normal}
+.sourceFooter{border-top:1px solid #cbd5cf;padding-top:12px;margin-top:16px}
+.sourceFooter details{margin-top:8px}
+.sourceFooter summary{cursor:pointer;min-height:44px;padding:12px 0;color:#276557;font-weight:700;font-size:14px}
+.sourceFooter summary:focus-visible,.compactIdentity a:focus-visible{outline:3px solid #276557;outline-offset:2px}
+.sourceFooter .description{margin-top:8px}
