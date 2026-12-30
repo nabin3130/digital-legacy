@@ -46,7 +46,7 @@ export default function EnglishPrivacyPage() {
                 <tr>
                   <th>Local Device Storage</th>
                   <td>
-                    Selected viewing preferences, checklist status, and guide progress are saved strictly within the user’s browser (localStorage). They are never transmitted to Logout servers.
+                    Viewing preferences and checklist status may be stored in the user’s browser (localStorage). Guide progress is no longer saved separately. Local settings are not transmitted to Logout servers.
                   </td>
                 </tr>
               </tbody>
@@ -63,7 +63,7 @@ export default function EnglishPrivacyPage() {
                 Inquiry emails and messages: Deleted within 30 days after answering and concluding follow-up. Inquiries stored in Supabase are deleted by the operator on the same schedule. Records may be retained longer if required by applicable laws or dispute resolution.
               </li>
               <li>
-                Browser storage data: Deleted when the user clears browser data or uses the ‘Clear progress’ feature in Logout.
+                Browser storage data: Deleted when the user clears browser data.
               </li>
               <li>
                 Google advertising data: Retained in accordance with Google’s policies and user preferences.
@@ -117,7 +117,7 @@ export default function EnglishPrivacyPage() {
           <section>
             <h2>5. Managing Cookies and Local Storage</h2>
             <p>
-              Users can block or delete cookies in their browser settings. Deleting browser storage will also reset saved checklists and progress statuses. Ad personalization can be configured in Google Ad Settings.
+              Users can block or delete cookies in their browser settings. Deleting browser storage will also reset saved checklists and viewing preferences. Ad personalization can be configured in Google Ad Settings.
             </p>
           </section>
 

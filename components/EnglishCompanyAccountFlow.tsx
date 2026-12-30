@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import GuideCompletion from "@/components/GuideCompletion";
 import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
 import type { CompanyPolicy } from "@/lib/types";
 import { companyEnglish, type EnglishAction } from "@/lib/company-en";
@@ -78,7 +77,7 @@ export default function EnglishCompanyAccountFlow({
         onReset={() => navigate(null)}
         onSelectRoute={(next, id) => navigate(next, String(id))}
       >
-        {audience && selectedAction && <StandardStepDetail companyName={displayName} companySlug={company.slug} audience={audience} action={selectedAction} />}
+        {audience && selectedAction && <StandardStepDetail companyName={displayName} audience={audience} action={selectedAction} />}
       </CompanyGuideShell>
     </div>
   );
@@ -86,12 +85,10 @@ export default function EnglishCompanyAccountFlow({
 
 function StandardStepDetail({
   companyName,
-  companySlug,
   audience,
   action,
 }: {
   companyName: string;
-  companySlug: string;
   audience: Audience;
   action: EnglishAction;
 }) {
@@ -130,14 +127,7 @@ function StandardStepDetail({
         View required documents
       </Link>
 
-      <section className={styles.officialHandoff}>
-        <h3>On {companyName}’s official site</h3>
-        <ul>
-          <li>{audience === "mine" ? "You may need to sign in." : "You may need to verify your identity and relationship to the person."}</li>
-          <li>The exact steps and required documents may vary.</li>
-          <li>LOGOUT never asks for or stores passwords, account credentials, or legal documents.</li>
-        </ul>
-      </section>
+      
 
       {action.link && (
         <div className={styles.actions}>
@@ -154,7 +144,7 @@ function StandardStepDetail({
       )}
 
 
-      <GuideCompletion company={companyName} task={action.title} href={`/en/company/${companySlug}`} locale="en" />
+      
     </article>
   );
 }

@@ -326,7 +326,6 @@ function Detail({ route }: { route: RouteId }) {
   );
 }
 
-import GuideCompletion from "@/components/GuideCompletion";
 
 type ActionLink = { label: string; href: string };
 function DetailPage({
@@ -374,14 +373,7 @@ function DetailPage({
         </Link>
       )}
 
-      <section className={styles.officialHandoff}>
-        <h3>When you open Apple's official page</h3>
-        <ul>
-          <li>Apple Account sign-in or Legacy Contact access key verification may be required.</li>
-          <li>Apple may require official certified death certificates and proof of estate authority.</li>
-          <li>This guide never requests or stores your Apple ID passwords or private access keys.</li>
-        </ul>
-      </section>
+      
 
       <div className={styles.actions}>
         {secondary && (
@@ -395,7 +387,7 @@ function DetailPage({
       </div>
 
 
-      <GuideCompletion company="Apple" task={title} href="/en/company/apple" locale="en" />
+      
     </article>
   );
 }

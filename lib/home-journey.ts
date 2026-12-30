@@ -36,9 +36,8 @@ export function journeyFromHash(hash: string): HomeJourney {
   return normalizeJourney({ audience: params.get("audience"), goal: params.get("goal"), safe: params.get("guide") === "safe", viaSafe: params.get("via") === "safe" });
 }
 
-export function restoreJourney(hash: string, saved: unknown, historyNavigation = false): HomeJourney {
-  if (new URLSearchParams(hash.replace(/^#/, "")).has("audience") || historyNavigation) return journeyFromHash(hash);
-  return saved && typeof saved === "object" ? normalizeJourney(saved) : emptyJourney;
+export function restoreJourney(hash: string): HomeJourney {
+  return journeyFromHash(hash);
 }
 
 export function companyJourneyHref(slug: string, audience: Audience | null, goal: Goal | null, english = false) {

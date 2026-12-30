@@ -12,8 +12,6 @@ import {
   type Goal,
   type Support,
 } from "@/lib/scenario-rules";
-import ProgressSummary from "@/components/ProgressSummary";
-import { clearAllProgress } from "@/components/GuideCompletion";
 import GuideProgress from "@/components/GuideProgress";
 import { ChevronIcon, GoalIcon, SearchIcon } from "@/components/GuideIcons";
 import { useCompositionSearch } from "@/components/useCompositionSearch";
@@ -80,7 +78,7 @@ const unsureResults = [
 ];
 
 export default function EnglishHomePage() {
-  const { audience, goal, showSafeGuide, step, scrollOnChange, chooseAudience: selectAudience, chooseGoal: selectGoal, openSafeGuide, goBack, resetJourney } = useHomeJourney(true);
+  const { audience, goal, showSafeGuide, step, scrollOnChange, chooseAudience: selectAudience, chooseGoal: selectGoal, openSafeGuide, goBack } = useHomeJourney(true);
   const serviceSearch = useCompositionSearch();
   const serviceQuery = serviceSearch.query;
   const setServiceQuery = serviceSearch.reset;
@@ -106,7 +104,6 @@ export default function EnglishHomePage() {
       : available;
   }, [filtered, goal, audience]);
 
-  function reset() { resetJourney(); clearAllProgress(); }
 
 
   return (
@@ -130,7 +127,7 @@ export default function EnglishHomePage() {
           </div>
           
           
-          <p className={styles.privacyNote}>Your progress is saved only on this device. No personal data or documents are collected.</p>
+          
         </div>
       </section>}
 
@@ -285,14 +282,9 @@ export default function EnglishHomePage() {
       </section>}
       </HomeWizardStage>
 
-      {step === "audience" && <ProgressSummary locale="en" />}
+      
 
-      {(audience || goal) && (
-        <div className={styles.savedBar}>
-          <span>Your progress is saved on this device.</span>
-          <button type="button" onClick={reset}>Clear progress</button>
-        </div>
-      )}
+      
     </main>
   );
 }

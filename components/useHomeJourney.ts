@@ -4,20 +4,20 @@ import { useEffect, useState } from "react";
 import { emptyJourney, homeStep, journeyHash, normalizeJourney, previousJourney, restoreJourney, type HomeJourney } from "@/lib/home-journey";
 import type { Audience, Goal } from "@/lib/scenario-rules";
 
-export function useHomeJourney(english = false) {
-  const key = english ? "logout-guide-state-en" : "logout-guide-state";
+export function useHomeJourney(_english = false) {
+  // Language does not change the URL-based navigation behavior.
   const [state, setState] = useState<HomeJourney>(emptyJourney);
   const [scrollOnChange, setScrollOnChange] = useState(false);
   useEffect(() => {
+    // Retire only the old guide-progress keys; leave unrelated site preferences alone.
+    try {
+      localStorage.removeItem("logout-guide-state");
+      localStorage.removeItem("logout-guide-state-en");
+      const retiredKeys = Object.keys(localStorage).filter(key => key.startsWith("digital-legacy-progress-v1-"));
+      retiredKeys.forEach(key => localStorage.removeItem(key));
+    } catch { /* Browser storage may be unavailable. */ }
     function restore(event?: Event) {
-      let saved: unknown = null;
-      try { saved = JSON.parse(localStorage.getItem(key) ?? "null"); } catch { /* Storage is optional. */ }
-      // Restore progress silently on first load; later history/hash navigation is intentional.
-      const next = restoreJourney(window.location.hash, saved, Boolean(event));
-      try {
-        if (next.audience) localStorage.setItem(key, JSON.stringify(next));
-        else localStorage.removeItem(key);
-      } catch { /* Optional storage. */ }
+      const next = restoreJourney(window.location.hash);
       setScrollOnChange(Boolean(event));
       setState(next);
       if (!event && !window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
@@ -26,15 +26,11 @@ export function useHomeJourney(english = false) {
     window.addEventListener("popstate", restore);
     window.addEventListener("hashchange", restore);
     return () => { window.removeEventListener("popstate", restore); window.removeEventListener("hashchange", restore); };
-  }, [key]);
+  }, []);
 
   function navigate(next: HomeJourney, replace = false, scroll = true) {
     const normalized = normalizeJourney(next);
     window.history[replace ? "replaceState" : "pushState"]({ ...window.history.state, logoutGuide: normalized, logoutGuideBack: state }, "", journeyHash(normalized) || `${window.location.pathname}${window.location.search}`);
-    try {
-      if (normalized.audience) localStorage.setItem(key, JSON.stringify(normalized));
-      else localStorage.removeItem(key);
-    } catch { /* Continue without persistence. */ }
     setScrollOnChange(scroll);
     setState(normalized);
   }
