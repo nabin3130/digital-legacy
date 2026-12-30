@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import styles from "@/components/CompanySummary.module.css";
 import type { Metadata } from "next";
 import CompanyPolicyOverview from "@/components/CompanyPolicyOverview";
 import EnglishGoogleAccountFlow from "@/components/EnglishGoogleAccountFlow";
@@ -31,7 +32,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
 
   if (slug === "google") {
     return (
-      <main className="section">
+      <main className={styles.companyPage}>
         <div className="container">
           <CompanyPolicyOverview company={company} locale="en" />
           <EnglishGoogleAccountFlow initialAudience={initialAudience} />
@@ -42,7 +43,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
 
   if (slug === "apple") {
     return (
-      <main className="section">
+      <main className={styles.companyPage}>
         <div className="container">
           <CompanyPolicyOverview company={company} locale="en" />
           <EnglishAppleAccountFlow initialAudience={initialAudience} />
@@ -53,7 +54,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
 
   if (slug === "naver") {
     return (
-      <main className="section">
+      <main className={styles.companyPage}>
         <div className="container">
           <CompanyPolicyOverview company={company} locale="en" />
           <EnglishNaverAccountFlow initialAudience={initialAudience} />
@@ -63,7 +64,7 @@ export default async function EnglishCompanyPage({ params, searchParams }: Props
   }
 
   return (
-    <main className="section">
+    <main className={styles.companyPage}>
       <div className="container">
         <CompanyPolicyOverview company={company} locale="en" />
         <EnglishCompanyAccountFlow initialAudience={initialAudience} company={company} />

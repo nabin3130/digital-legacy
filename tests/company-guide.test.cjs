@@ -57,21 +57,21 @@ for (const prefix of ['', 'English']) for (const company of ['Google', 'Apple', 
     const base = `/${prefix ? 'en/' : ''}company/${company.toLowerCase()}`;
     const { host, close } = await mount(`${prefix}${company}AccountFlow`, base);
     try {
-      assert.equal(menu(host), null, 'entry keeps the audience cards');
+      assert.equal(menu(host), null, 'entry shows direct help topics');
       const buttons = [...host.querySelectorAll('button')];
       await settle(() => buttons[0].click());
       assert.ok(menu(host));
       assert.ok(current(host));
-      assert.equal(host.querySelectorAll('main').length, 1);
+      assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       assert.equal(host.querySelector('select'), null);
       const groups = menu(host).querySelectorAll('ul');
       await settle(() => groups[0].querySelectorAll('button')[1].click());
       assert.equal(current(host), groups[0].querySelectorAll('button')[1]);
       await settle(() => groups[1].querySelector('button').click());
       assert.equal(current(host), groups[1].querySelector('button'));
-      assert.equal(host.querySelectorAll('main').length, 1);
+      assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       await new Promise(resolve => setTimeout(resolve, 10));
-      assert.equal(document.activeElement, host.querySelector('main h1'));
+      assert.equal(document.activeElement, host.querySelector('[data-guide-detail] h2'));
       // Simulate a fresh deep link, including home query goal.
       window.history.replaceState(null, '', `${base}?audience=mine&goal=download`);
       await settle(() => window.dispatchEvent(new PopStateEvent('popstate')));
@@ -79,7 +79,7 @@ for (const prefix of ['', 'English']) for (const company of ['Google', 'Apple', 
       window.history.replaceState(null, '', `${base}#account=deceased&route=${company === 'Google' ? 'close-deceased' : company === 'Apple' ? 'delete-account' : 'delete'}${company === 'Naver' ? '&knows-id=yes' : ''}`);
       await settle(() => window.dispatchEvent(new dom.window.HashChangeEvent('hashchange')));
       assert.match(current(host).textContent, /닫고|삭제|탈퇴|deletion|close|delete/i);
-      assert.equal(host.querySelectorAll('main').length, 1);
+      assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       // Reset must remove home query context, and remain at entry after a refresh-style event.
       await settle(() => host.querySelector('section > button').click());
       assert.equal(window.location.search, '');
@@ -109,7 +109,7 @@ for (const prefix of ['', 'English']) test(`${prefix}standard company: download 
       for (const item of menu(host).querySelectorAll('li button')) {
         await settle(() => item.click());
         assert.equal(current(host), item);
-        assert.equal(host.querySelectorAll('main').length, 1);
+        assert.equal(host.querySelectorAll('[data-guide-detail] > article').length, 1);
       }
     } finally { await close(); }
   }
@@ -119,9 +119,9 @@ test('Naver keeps the selected parent topic while answering the ID question', as
   const { host, close } = await mount('NaverAccountFlow', '/company/naver#account=deceased&route=npay');
   try {
     assert.match(current(host).textContent, /네이버페이/);
-    assert.match(host.querySelector('main h1').textContent, /아이디/);
-    await settle(() => host.querySelector('main button').click());
-    assert.match(host.querySelector('main h1').textContent, /금액/);
+    assert.match(host.querySelector('[data-guide-detail] h2').textContent, /아이디/);
+    await settle(() => host.querySelector('[data-guide-detail] button').click());
+    assert.match(host.querySelector('[data-guide-detail] h2').textContent, /금액/);
     assert.match(window.location.hash, /route=npay/);
     assert.match(window.location.hash, /knows-id=yes/);
   } finally { await close(); }
@@ -133,14 +133,14 @@ test('December policy review: Korean and English Naver backup routes keep self e
     const base = `/${prefix ? 'en/' : ''}company/naver`;
     const mine = await mount(`${prefix}NaverAccountFlow`, `${base}?audience=mine&goal=download`, { initialAudience: 'mine' });
     try {
-      assert.match(mine.host.querySelector('main').textContent, /7일|7 days/i);
-      assert.ok(mine.host.querySelector('main a[href*="/24093?"]'));
+      assert.match(mine.host.querySelector('[data-guide-detail]').textContent, /7일|7 days/i);
+      assert.ok(mine.host.querySelector('[data-guide-detail] a[href*="/24093?"]'));
     } finally { await mine.close(); }
     const deceased = await mount(`${prefix}NaverAccountFlow`, `${base}#account=deceased&route=backup&knows-id=yes`, { initialAudience: 'deceased' });
     try {
-      assert.match(deceased.host.querySelector('main').textContent, /대신 신청할 수 없|cannot use the account holder/i);
-      assert.ok(deceased.host.querySelector('main a[href*="/25616?"]'));
-      assert.ok(deceased.host.querySelector('main a[href*="/17441?"]'));
+      assert.match(deceased.host.querySelector('[data-guide-detail]').textContent, /대신 신청할 수 없|cannot use the account holder/i);
+      assert.ok(deceased.host.querySelector('[data-guide-detail] a[href*="/25616?"]'));
+      assert.ok(deceased.host.querySelector('[data-guide-detail] a[href*="/17441?"]'));
     } finally { await deceased.close(); }
   }
 });
@@ -150,11 +150,11 @@ test('December policy review: Apple deletion requires the applicant’s own acco
     const base = `/${prefix ? 'en/' : ''}company/apple`;
     const deletion = await mount(`${prefix}AppleAccountFlow`, `${base}#account=deceased&route=delete-account`, { initialAudience: 'deceased' });
     try {
-      assert.match(deletion.host.querySelector('main').textContent, /요청자 본인의 애플 계정|Your own Apple Account/i);
+      assert.match(deletion.host.querySelector('[data-guide-detail]').textContent, /요청자 본인의 애플 계정|Your own Apple Account/i);
     } finally { await deletion.close(); }
     const access = await mount(`${prefix}AppleAccountFlow`, `${base}#account=deceased&route=request-access`, { initialAudience: 'deceased' });
     try {
-      assert.match(access.host.querySelector('main').textContent, /애플 계정이나 애플 기기가 없어도|does not need an Apple device or Apple ID/i);
+      assert.match(access.host.querySelector('[data-guide-detail]').textContent, /애플 계정이나 애플 기기가 없어도|does not need an Apple device or Apple ID/i);
     } finally { await access.close(); }
   }
 });

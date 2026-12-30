@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import styles from "./GoogleAccountFlow.module.css";
 
 type KnowsId = "yes" | "no";
@@ -70,15 +69,16 @@ export default function EnglishNaverAccountFlow({ initialAudience = null }: { in
     function restoreFromHistory(event?: PopStateEvent) {
       const saved = event?.state?.naverAccountFlow;
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(readGuideAudience(saved.audience));
         setKnowsId(saved.knowsId ?? null);
         setRoute(saved.route ?? null);
         return;
       }
       const params = new URLSearchParams(window.location.hash.slice(1));
-      const savedAudience = params.get("account") as Audience | null;
-      setAudience(savedAudience ?? (params.has("knows-id") ? "deceased" : ((new URLSearchParams(window.location.search).get("audience") as Audience | null) ?? initialAudience)));
-      setKnowsId((params.get("knows-id") as KnowsId | null) ?? null);
+      const savedAudience = readGuideAudience(params.get("account"));
+      setAudience(savedAudience ?? (params.has("knows-id") ? "deceased" : (readGuideAudience(new URLSearchParams(window.location.search).get("audience")) ?? initialAudience)));
+      const knows = params.get("knows-id");
+      setKnowsId(knows === "yes" || knows === "no" ? knows : null);
       const queryGoal = new URLSearchParams(window.location.search).get("goal");
       const account = params.get("account") ?? new URLSearchParams(window.location.search).get("audience") ?? initialAudience;
       const goalRoute = account === "mine" ? (queryGoal === "delete" ? "delete-mine" : "download") : (queryGoal === "delete" ? "delete" : queryGoal === "download" ? "backup" : null);
@@ -115,31 +115,13 @@ export default function EnglishNaverAccountFlow({ initialAudience = null }: { in
 
   return (
     <div className={styles.page}>
-      {!audience && (
-        <CompanyAccountSelector
-          locale="en"
-          mine={{
-            title: "My Naver account",
-            description: "I want to organize my data or delete my personal Naver account.",
-            onSelect: () => navigate({ audience: "mine" }),
-          }}
-          deceased={{
-            title: "A deceased person’s Naver account",
-            description: "I need to handle public posts, account deletion, or Naver Pay balances.",
-            onSelect: () => navigate({ audience: "deceased" }),
-          }}
-        />
-      )}
-
-      {audience && <CompanyGuideShell
+      <CompanyGuideShell
         companyName="Naver"
-        logo="/logos/naver.svg"
         locale="en"
         audience={audience}
         routes={helpRoutes}
         selectedRouteId={route ?? undefined}
         onReset={reset}
-        onSelectAudience={next => navigate({ audience: next, route: next === audience ? route : null, knowsId: next === audience ? knowsId : null })}
         onSelectRoute={(next, id) => navigate({ audience: next, route: id as RouteId, knowsId: next === audience ? knowsId : null })}
       >
         {audience === "mine" && <MineDetail goal={route === "delete-mine" ? "delete" : "download"} />}
@@ -166,7 +148,7 @@ export default function EnglishNaverAccountFlow({ initialAudience = null }: { in
       {audience === "deceased" && knowsId === "yes" && route === "backup" && <BackupDetail />}
       {audience === "deceased" && knowsId === "yes" && route === "delete" && <DeleteDetail />}
       {audience === "deceased" && knowsId === "yes" && route === "npay" && <NpayDetail />}
-      </CompanyGuideShell>}
+      </CompanyGuideShell>
     </div>
   );
 }
@@ -183,12 +165,12 @@ function StepShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className={`${styles.shell} ${styles.compact}`}>
+    <article className={`${styles.shell} ${styles.compact}`}>
       <p className={styles.eyebrow}>{eyebrow}</p>
-      <h1>{title}</h1>
+      <h2 className={styles.detailTitle}>{title}</h2>
       <p className={styles.lead}>{description}</p>
       <div className={styles.choices}>{children}</div>
-    </main>
+    </article>
   );
 }
 
@@ -363,9 +345,9 @@ function DetailPage({
   action?: { label: string; onClick: () => void };
 }) {
   return (
-    <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
+    <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
       <p className={styles.eyebrow}>{eyebrow}</p>
-      <h1>{title}</h1>
+      <h2 className={styles.detailTitle}>{title}</h2>
       <p className={styles.lead}>{intro}</p>
       {warning && (
         <div className={styles.warning}>
@@ -377,7 +359,7 @@ function DetailPage({
         <div className={styles.sections}>
           {sections.map(([heading, items]) => (
             <section key={heading}>
-              <h2>{heading}</h2>
+              <h3>{heading}</h3>
               <ul>
                 {items.map((item) => (
                   <li key={item}>{item}</li>
@@ -392,7 +374,7 @@ function DetailPage({
       {sourceLink && <p><a className={styles.commonDocumentsLink} href={sourceLink.href} target="_blank" rel="noopener noreferrer">{sourceLink.label} ↗</a></p>}
 
       <section className={styles.officialHandoff}>
-        <h2>When you open Naver's official help center</h2>
+        <h3>When you open Naver's official help center</h3>
         <ul>
           <li>{documents ? "Official certificate submission and identity verification may be required." : "You may need to sign in to your own Naver account."}</li>
           {documents && <li>Ensure the last 7 digits of national ID numbers are masked on all documents.</li>}
@@ -414,14 +396,14 @@ function DetailPage({
           </a>
         )}
       </div>
-    </main>
+    </article>
   );
 }
 
 function DocumentGuide({ documents }: { documents: DocumentItem[] }) {
   return (
     <section className={styles.documentGuide}>
-      <h2>Where to obtain required documents</h2>
+      <h3>Where to obtain required documents</h3>
       <p>Review the list below to prepare the necessary Korean administrative certificates.</p>
       <div className={styles.documentList}>
         {documents.map((document) => (

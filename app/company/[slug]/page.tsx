@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import styles from "@/components/CompanySummary.module.css";
 import type { Metadata } from "next";
 import type { ApplicationStep } from "@/components/ApplicationStepsView";
 import GoogleAccountFlow from "@/components/GoogleAccountFlow";
@@ -42,7 +43,7 @@ export default async function CompanyPage({
 
   if (slug === "google") {
     return (
-      <main className="section">
+      <main className={styles.companyPage}>
         <div className="container">
           <CompanyPolicyOverview company={companyPolicy} />
           <GoogleAccountFlow initialAudience={initialAudience} />
@@ -53,7 +54,7 @@ export default async function CompanyPage({
 
   if (slug === "apple") {
     return (
-      <main className="section">
+      <main className={styles.companyPage}>
         <div className="container">
           <CompanyPolicyOverview company={companyPolicy} />
           <AppleAccountFlow initialAudience={initialAudience} />
@@ -64,7 +65,7 @@ export default async function CompanyPage({
 
   if (slug === "naver") {
     return (
-      <main className="section">
+      <main className={styles.companyPage}>
         <div className="container">
           <CompanyPolicyOverview company={companyPolicy} />
           <NaverAccountFlow initialAudience={initialAudience} />
@@ -84,7 +85,7 @@ export default async function CompanyPage({
   );
 
   return (
-    <main className="section">
+    <main className={styles.companyPage}>
       <div className="container">
         <CompanyPolicyOverview company={companyPolicy} />
         <CompanyAccountFlow

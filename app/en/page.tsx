@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo } from "react";
 import Link from "next/link";
+import { filterServices, getDirectoryServices, getServices } from "@/lib/service-catalog";
 import { useRouter } from "next/navigation";
 import styles from "@/app/Home.module.css";
 import {
@@ -21,72 +22,8 @@ import HomeWizardStage from "@/components/HomeWizardStage";
 import { useHomeJourney } from "@/components/useHomeJourney";
 import { companyJourneyHref } from "@/lib/home-journey";
 
-const services = [
-  {
-    name: "Kakao",
-    slug: "kakao",
-    logo: "/logos/kakao.webp",
-    keywords: ["kakao", "kakaotalk", "daum"],
-    records: "KakaoTalk and Kakao services",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원" },
-  },
-  {
-    name: "Naver",
-    slug: "naver",
-    logo: "/logos/naver.svg",
-    keywords: ["naver", "blog", "mybox"],
-    records: "Blog, Mail, MYBOX",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Samsung",
-    slug: "samsung",
-    logo: "/logos/samsung.svg",
-    keywords: ["samsung", "galaxy", "cloud"],
-    records: "Samsung Cloud, Contacts, Notes",
-    support: { delete: "확인 필요", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Google",
-    slug: "google",
-    logo: "/logos/google.svg",
-    keywords: ["google", "gmail", "youtube"],
-    records: "Google Photos, Gmail, Drive",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Apple",
-    slug: "apple",
-    logo: "/logos/apple.svg",
-    keywords: ["apple", "icloud", "iphone"],
-    records: "iCloud Photos and Files",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원하지 않음" },
-  },
-  {
-    name: "Meta",
-    slug: "meta",
-    logo: "/logos/meta.svg",
-    keywords: ["meta", "facebook", "messenger"],
-    records: "Facebook Posts, Photos, Messages",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원" },
-  },
-  {
-    name: "Instagram",
-    slug: "instagram",
-    logo: "/logos/instagram.webp",
-    keywords: ["instagram", "threads", "insta"],
-    records: "Photos, Videos, Comments, Profile",
-    support: { delete: "지원", download: "조건부 지원", memorial: "지원" },
-  },
-  {
-    name: "X",
-    slug: "x",
-    logo: "/logos/x.svg",
-    keywords: ["x", "twitter"],
-    records: "Posts, Media, Account Data",
-    support: { delete: "지원", download: "지원", memorial: "지원하지 않음" },
-  },
-] as const;
+const services = getServices("en");
+const directoryServices = getDirectoryServices("en");
 
 const audiences = [
   {
@@ -158,7 +95,7 @@ export default function EnglishHomePage() {
 
   const filtered = useMemo(() => {
     const q = serviceQuery.trim().toLowerCase();
-    return services.filter((s) => !q || s.keywords.some((k) => k.toLowerCase().includes(q)) || s.name.toLowerCase().includes(q));
+    return filterServices(services, q);
   }, [serviceQuery]);
 
   const availableGoals = useMemo(
@@ -183,10 +120,8 @@ export default function EnglishHomePage() {
       router.push("/en/services");
       return;
     }
-    const match = services.find(
-      (s) => s.keywords.some((k) => k.toLowerCase().includes(q)) || s.name.toLowerCase().includes(q),
-    );
-    if (match) router.push(companyJourneyHref(match.slug, audience, goal, true));
+    const matches = filterServices(directoryServices, q);
+    if (matches.length === 1 && matches[0].availability === "published") router.push(companyJourneyHref(matches[0].slug, null, null, true));
     else router.push(`/en/services?q=${encodeURIComponent(quickQuery)}`);
   }
 
@@ -201,16 +136,25 @@ export default function EnglishHomePage() {
           <div className={styles.heroContent}>
             <p className={styles.kicker}>DIGITAL LEGACY GUIDE</p>
             <h1 className={styles.heroTitle}>
-              <span className={styles.heroLine}>Make sense of</span>
-              <span className={styles.heroLine}>the digital records</span>
-              <span className={styles.heroLine}>left behind.</span>
+              Make sense of the digital records left behind.
             </h1>
             <p>
               Find official guidance for downloading data, deleting accounts, and preserving profiles as memorials.
             </p>
-            <a href="#start" className={styles.heroAction}>
-              Get started
-            </a>
+            <form className={`${styles.quickSearch} ${styles.heroSearch}`} onSubmit={submit}>
+              <label htmlFor="quick-company">Search companies or services</label>
+              <div>
+                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
+                <input id="quick-company" type="search" enterKeyHint="search" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
+                <button type="submit">Search</button>
+              </div>
+            </form>
+            <div className={`${styles.popularServices} ${step === "audience" ? styles.desktopPopular : ""}`} aria-label="Popular services">
+              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
+                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
+              ))}
+              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
+            </div>
           </div>
           <div className={styles.lightCanvas} aria-hidden="true">
             <span className={styles.lightMint} />
@@ -225,56 +169,26 @@ export default function EnglishHomePage() {
       <HomeWizardStage step={step} scrollOnChange={scrollOnChange}>
       {step === "audience" && <section className={styles.start}>
         <div className={styles.narrow}>
-          <GuideProgress step={1} locale="en" />
-          <div className={styles.sectionHead}>
-            <div>
-              <p className={styles.kicker}>GET STARTED</p>
-              <h2>Whose accounts are you managing?</h2>
-              <p>Choose your situation to see the most relevant guidance.</p>
-            </div>
-            <form className={styles.quickSearch} onSubmit={submit}>
-              <label htmlFor="quick-company">Find a company</label>
-              <div>
-                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
-                <input
-                  id="quick-company"
-                  {...quickSearch.inputProps}
-                  placeholder="e.g. Google, Apple"
-                />
-                <button type="submit">Search</button>
-              </div>
-            </form>
-          </div>
-          <div className={styles.choiceList}>
-            {audiences.map((o) => (
-              <button
-                type="button"
-                key={o.id}
-                className={audience === o.id ? styles.selected : ""}
-                onClick={() => chooseAudience(o.id)}
-                aria-pressed={audience === o.id}
-              >
-                <span className={styles.radio} />
+          <h2 className={styles.entryHeading}>What would you like help with?</h2>
+          <div className={styles.entryPaths}>
+            {audiences.filter(o => o.id !== "unsure").map(o => (
+              <button type="button" key={o.id} onClick={() => chooseAudience(o.id)}>
                 <span>
-                  <strong>{o.title}</strong>
-                  <small>{o.description}</small>
+                  <strong>{o.id === "mine" ? "Plan ahead" : "After a death"}</strong>
+                  <small>{o.id === "mine" ? "Decide what happens to your digital records." : "Manage the accounts and data of someone who died."}</small>
                 </span>
                 <span className={styles.nextCue} aria-hidden="true"><ChevronIcon /></span>
               </button>
             ))}
           </div>
-          <p className={styles.privacyNote}>
-            Your progress is saved only on this device. No personal data or documents are collected.
-          </p>
-          <p className="visually-hidden" aria-live="polite">
-            {goal
-              ? "Step 3. Choose a service to open its official instructions."
-              : showSafeGuide
-                ? "A safer review order is open. You can start with photos and records."
-                : audience
-                  ? "Step 2. Choose the kind of help you need."
-                  : ""}
-          </p>
+          <button type="button" className={styles.unsureLink} onClick={() => chooseAudience("unsure")}>I don’t know where to start <ChevronIcon /></button>
+          <div className={`${styles.popularServices} ${styles.mobilePopular}`} aria-label="Popular services">
+              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
+                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
+              ))}
+              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
+            </div>
+          <p className={styles.privacyNote}>Your progress is saved only on this device. No personal data or documents are collected.</p>
         </div>
       </section>}
 
@@ -371,7 +285,7 @@ export default function EnglishHomePage() {
               <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
               <span className="visually-hidden">Search companies and services</span>
               <input
-                {...serviceSearch.inputProps}
+                type="search" enterKeyHint="search" {...serviceSearch.inputProps}
                 placeholder="Search companies and services"
                 aria-describedby="service-search-status"
               />

@@ -45,16 +45,16 @@ export default function CompanyPolicyOverview({ company, locale = "ko" }: { comp
       <div className={styles.content}>
         <div>
           <div className={styles.identity}>
-            {logos[company.slug] && <img src={logos[company.slug]} alt="" width="58" height="58" />}
+            {logos[company.slug] && <img src={logos[company.slug]} alt="" width="40" height="40" />}
             <div>
-              <h1>{displayName}</h1>
-              <p className={styles.policyName} id="company-policy-title">{policyTitle}{policySubtitle ? ` · ${policySubtitle}` : ""}</p>
+              <h1 id="company-policy-title">{displayName}</h1>
+              <p className={styles.policyName}>{policyTitle}{policySubtitle ? ` · ${policySubtitle}` : ""}</p>
             </div>
           </div>
           <p className={styles.description}>{description}</p>
           {policyLink && <a className={styles.policyLink} href={policyLink} target="_blank" rel="noopener noreferrer" aria-label={`${button} ${isEnglish ? "(opens in a new tab)" : "(새 창)"}`}>{button}</a>}
-          {!isEnglish && <div className={styles.trustMeta}><span>공식 출처 기준</span><span>마지막 확인 {company.lastUpdated.replaceAll("-", ".")}</span><Link href={`/contact?subject=${encodeURIComponent(`${displayName} 정책 링크 제보`)}`}>잘못된 링크 알리기</Link></div>}
-          {!isEnglish && <p className={styles.roleNote}>로그아웃은 절차를 이해하기 쉽게 안내하며, 실제 신청과 결정은 각 회사의 공식 사이트에서 진행합니다.</p>}
+          <div className={styles.trustMeta}><span>{isEnglish ? "Official sources" : "공식 출처 기준"}</span><span>{isEnglish ? "Last checked" : "마지막 확인"} {company.lastUpdated.replaceAll("-", ".")}</span><Link href={`${isEnglish ? "/en/contact" : "/contact"}?subject=${encodeURIComponent(isEnglish ? `${displayName} policy link report` : `${displayName} 정책 링크 제보`)}`}>{isEnglish ? "Report a broken link" : "잘못된 링크 알리기"}</Link></div>
+          <p className={styles.roleNote}>{isEnglish ? "Logout explains the process; applications and decisions are handled by the company’s official website." : "로그아웃은 절차를 이해하기 쉽게 안내하며, 실제 신청과 결정은 각 회사의 공식 사이트에서 진행합니다."}</p>
         </div>
         <div className={styles.services} aria-label={`${displayName} ${isEnglish ? "services" : "적용 서비스"}`}>
           <strong>{isEnglish ? "Covered services" : "적용 서비스"}</strong>

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import styles from "./GoogleAccountFlow.module.css";
 import GuideCompletion from "@/components/GuideCompletion";
 
@@ -33,14 +32,14 @@ export default function AppleAccountFlow({ initialAudience = null }: { initialAu
   useEffect(() => {
     function restore(event?: PopStateEvent) {
       const saved = event?.state?.appleAccountFlow;
-      if (saved) { setAudience(saved.audience ?? null); setRoute(saved.route ?? null); return; }
+      if (saved) { setAudience(readGuideAudience(saved.audience)); setRoute(saved.route ?? null); return; }
       const params = new URLSearchParams(window.location.hash.slice(1));
       const query = new URLSearchParams(window.location.search);
       const requestedAudience = query.get("audience");
       const requestedGoal = query.get("goal");
       const contextualAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
       const contextualRoute: RouteId | null = contextualAudience === "mine" ? (requestedGoal === "download" ? "download" : requestedGoal === "delete" ? "delete-mine" : null) : contextualAudience === "deceased" && requestedGoal === "delete" ? "delete-account" : null;
-      setAudience((params.get("account") as Audience | null) ?? contextualAudience);
+      setAudience(readGuideAudience(params.get("account")) ?? contextualAudience);
       setRoute((params.get("route") as RouteId | null) ?? contextualRoute);
     }
     restore();
@@ -63,23 +62,17 @@ export default function AppleAccountFlow({ initialAudience = null }: { initialAu
   const reset = () => navigate({ audience: null });
 
   return <div className={styles.page}>
-      {!audience && <CompanyAccountSelector
-      mine={{ title: "내 애플 계정", description: "유산 관리자를 지정하고 접근 키를 준비하고 싶어요.", onSelect: () => navigate({ audience: "mine" }) }}
-      deceased={{ title: "고인의 애플 계정", description: "고인의 데이터에 접근하거나 계정을 정리하고 싶어요.", onSelect: () => navigate({ audience: "deceased" }) }}
-    />}
-    {audience && <CompanyGuideShell
+      <CompanyGuideShell
         companyName="애플"
-        logo="/logos/apple.svg"
         locale="ko"
         audience={audience}
         routes={routes}
         selectedRouteId={route ?? undefined}
         onReset={reset}
-        onSelectAudience={next => navigate({ audience: next, route: next === audience ? route : null })}
         onSelectRoute={(next, id) => navigate({ audience: next, route: id as RouteId })}
       >
       {route && <Detail route={route} />}
-    </CompanyGuideShell>}
+    </CompanyGuideShell>
   </div>;
 }
 
@@ -102,7 +95,7 @@ type ActionLink = { label: string; href: string };
 function koreanAppleText(text:string){return text.replaceAll("iCloud Drive","아이클라우드 드라이브").replaceAll("iCloud","아이클라우드").replaceAll("Safari","사파리").replaceAll("Digital Legacy","디지털 유산").replaceAll("Apple","애플")}
 function DetailPage({ eyebrow, title, intro, sections, warning, image, primary, secondary }: { eyebrow: string; title: string; intro: string; sections: Array<[string, string[]]>; warning?: string; image?: { src: string; alt: string }; primary: ActionLink; secondary?: ActionLink }) {
   const hasRequiredDocuments = sections.some(([heading, items]) => (heading.includes("필요") || heading.includes("준비")) && items.some((item) => item.includes("서류") || item.includes("증명서")));
-  return <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{koreanAppleText(eyebrow)}</p><h1>{koreanAppleText(title)}</h1><p className={styles.lead}>{koreanAppleText(intro)}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{koreanAppleText(warning)}</p></div>}<div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h2>{koreanAppleText(heading)}</h2><ul>{items.map(item => <li key={item}>{koreanAppleText(item)}</li>)}</ul></section>)}</div>{hasRequiredDocuments && <Link className={styles.commonDocumentsLink} href="/prepare#documents">준비서류에서 발급 방법 보기 →</Link>}{image && <figure className={styles.guideImage}><figcaption>애플 디지털 유산 페이지에서 접근 키가 없을 때 선택하는 화면이에요.</figcaption><img src={image.src} alt={koreanAppleText(image.alt)} /></figure>}<OfficialSiteNotice documents={hasRequiredDocuments}/><div className={styles.actions}>{secondary && <a className={styles.secondary} href={secondary.href} target="_blank" rel="noopener noreferrer">{secondary.label}</a>}<a className={styles.primary} href={primary.href} target="_blank" rel="noopener noreferrer">{primary.label}</a></div><GuideCompletion company="애플" task={koreanAppleText(title)} href="/company/apple" /></main>;
+  return <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{koreanAppleText(eyebrow)}</p><h2 className={styles.detailTitle}>{koreanAppleText(title)}</h2><p className={styles.lead}>{koreanAppleText(intro)}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{koreanAppleText(warning)}</p></div>}<div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h3>{koreanAppleText(heading)}</h3><ul>{items.map(item => <li key={item}>{koreanAppleText(item)}</li>)}</ul></section>)}</div>{hasRequiredDocuments && <Link className={styles.commonDocumentsLink} href="/prepare#documents">준비서류에서 발급 방법 보기 →</Link>}{image && <figure className={styles.guideImage}><figcaption>애플 디지털 유산 페이지에서 접근 키가 없을 때 선택하는 화면이에요.</figcaption><img src={image.src} alt={koreanAppleText(image.alt)} /></figure>}<OfficialSiteNotice documents={hasRequiredDocuments}/><div className={styles.actions}>{secondary && <a className={styles.secondary} href={secondary.href} target="_blank" rel="noopener noreferrer">{secondary.label}</a>}<a className={styles.primary} href={primary.href} target="_blank" rel="noopener noreferrer">{primary.label}</a></div><GuideCompletion company="애플" task={koreanAppleText(title)} href="/company/apple" /></article>;
 }
 
-function OfficialSiteNotice({documents}:{documents:boolean}){return <section className={styles.officialHandoff}><h2>공식 사이트로 이동하면</h2><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"애플 계정 로그인이 필요할 수 있어요."}</li><li>애플 정책과 국가·지역에 따라 추가 확인이 필요할 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}
+function OfficialSiteNotice({documents}:{documents:boolean}){return <section className={styles.officialHandoff}><h3>공식 사이트로 이동하면</h3><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"애플 계정 로그인이 필요할 수 있어요."}</li><li>애플 정책과 국가·지역에 따라 추가 확인이 필요할 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}

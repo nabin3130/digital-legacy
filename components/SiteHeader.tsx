@@ -4,11 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-function localizedPath(pathname: string, locale: "ko" | "en") {
+export function localizedPath(pathname: string, locale: "ko" | "en", search = "", hash = "") {
   // No English guide routes exist yet. Avoid linking to a missing translation.
   if (locale === "en" && (pathname === "/guides" || pathname.startsWith("/guides/"))) return "/en";
   const base = pathname.replace(/^\/en(?=\/|$)/, "") || "/";
-  return locale === "en" ? (base === "/" ? "/en" : `/en${base}`) : base;
+  const target = locale === "en" ? (base === "/" ? "/en" : `/en${base}`) : base;
+  const source = new URLSearchParams(search);
+  const next = new URLSearchParams();
+  if (base === "/services" && source.has("q")) next.set("q", source.get("q")!);
+  if (base.startsWith("/company/")) {
+    for (const key of ["audience", "goal"]) if (source.has(key)) next.set(key, source.get(key)!);
+  }
+  // Special flows use the same route identifiers in both languages. Generic IDs differ.
+  const keepHash = /^\/company\/(apple|google|naver)$/.test(base) || (base === "/prepare" && hash === "#documents") || (base === "/" && (hash === "#start" || new URLSearchParams(hash.slice(1)).has("audience")));
+  return target + (next.size ? "?" + next.toString() : "") + (keepHash ? hash : "");
 }
 
 export default function SiteHeader() {
@@ -17,6 +26,7 @@ export default function SiteHeader() {
   const prefix = isEnglish ? "/en" : "";
   const [languageOpen, setLanguageOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [languageContext, setLanguageContext] = useState({ search: "", hash: "" });
   const languageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +47,7 @@ export default function SiteHeader() {
     };
   }, []);
 
-  const close = () => setMenuOpen(false);
+  const close = () => { setMenuOpen(false); setLanguageOpen(false); };
   const homePath = prefix || "/";
   const servicesPath = `${prefix}/services`;
   const preparePath = `${prefix}/prepare`;
@@ -49,7 +59,7 @@ export default function SiteHeader() {
     </a>
     <header className="header">
       <div className="container nav">
-        <Link className="brand" href={prefix || "/"} aria-label={isEnglish ? "LOGOUT home" : "로그아웃 홈"}>
+        <Link className="brand" href={prefix || "/"} onClick={close} aria-label={isEnglish ? "LOGOUT home" : "로그아웃 홈"}>
           {isEnglish ? "LOGOUT" : "로그아웃"}
           <span className="cursor">_</span>
         </Link>
@@ -59,7 +69,7 @@ export default function SiteHeader() {
           aria-expanded={menuOpen}
           aria-controls="site-navigation"
           aria-label={menuOpen ? (isEnglish ? "Close menu" : "메뉴 닫기") : isEnglish ? "Open menu" : "메뉴 열기"}
-          onClick={() => setMenuOpen((v) => !v)}
+          onClick={() => { setLanguageOpen(false); setMenuOpen((v) => !v); }}
         >
           {menuOpen ? (isEnglish ? "Close" : "닫기") : isEnglish ? "Menu" : "메뉴"}
         </button>
@@ -76,6 +86,8 @@ export default function SiteHeader() {
           <Link href="/guides" onClick={close} aria-current={pathname === "/guides" || pathname.startsWith("/guides/") ? "page" : undefined}>
             {isEnglish ? "Guides (한국어)" : "가이드"}
           </Link>
+
+        </nav>
           <div className="language-menu" ref={languageRef}>
             <button
               className="language-trigger"
@@ -85,7 +97,7 @@ export default function SiteHeader() {
               aria-controls="language-menu"
               aria-label={isEnglish ? "Choose language" : "언어 선택"}
               aria-expanded={languageOpen}
-              onClick={() => setLanguageOpen((v) => !v)}
+              onClick={() => { setMenuOpen(false); setLanguageContext({ search: window.location.search, hash: window.location.hash }); setLanguageOpen((v) => !v); }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
@@ -94,16 +106,15 @@ export default function SiteHeader() {
             </button>
             {languageOpen && (
               <div className="language-dropdown" id="language-menu" role="menu" aria-labelledby="language-button">
-                <Link href={localizedPath(pathname, "ko")} role="menuitem" className={!isEnglish ? "active" : ""} lang="ko" onClick={() => setLanguageOpen(false)}>
+                <Link href={localizedPath(pathname, "ko", languageContext.search, languageContext.hash)} role="menuitem" className={!isEnglish ? "active" : ""} lang="ko" onClick={() => setLanguageOpen(false)}>
                   한국어
                 </Link>
-                <Link href={localizedPath(pathname, "en")} role="menuitem" className={isEnglish ? "active" : ""} lang="en" onClick={() => setLanguageOpen(false)}>
+                <Link href={localizedPath(pathname, "en", languageContext.search, languageContext.hash)} role="menuitem" className={isEnglish ? "active" : ""} lang="en" onClick={() => setLanguageOpen(false)}>
                   English
                 </Link>
               </div>
             )}
           </div>
-        </nav>
       </div>
     </header>
     </>

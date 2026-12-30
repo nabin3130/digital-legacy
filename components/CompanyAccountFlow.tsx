@@ -2,22 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import type { ApplicationStep } from "@/components/ApplicationStepsView";
 import type { CompanyPolicy } from "@/lib/types";
 import styles from "./GoogleAccountFlow.module.css";
 import GuideCompletion from "@/components/GuideCompletion";
 
 type Audience = "mine" | "deceased";
-
-const logos: Record<string, string> = {
-  meta: "/logos/meta.svg",
-  instagram: "/logos/instagram.webp",
-  samsung: "/logos/samsung.svg",
-  kakao: "/logos/kakao.webp",
-  x: "/logos/x.svg",
-};
 
 const displayNames: Record<string, string> = {
   meta: "페이스북",
@@ -41,14 +32,14 @@ export default function CompanyAccountFlow({
   const [audience, setAudience] = useState<Audience | null>(initialAudience);
   const [routeId, setRouteId] = useState<number | null>(null);
   const displayName = displayNames[company.slug] ?? company.company;
-  const activeSteps = audience === "mine" ? preDeathSteps : postDeathSteps;
+  const activeSteps = audience === "mine" ? preDeathSteps : audience === "deceased" ? postDeathSteps : [];
   const selectedStep = selectedGuideRoute(activeSteps, routeId) ?? null;
 
   useEffect(() => {
     function restore(event?: PopStateEvent) {
       const saved = event?.state?.companyAccountFlow;
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(readGuideAudience(saved.audience));
         setRouteId(event?.state?.companyAccountFlow?.routeId ?? null);
         return;
       }
@@ -57,7 +48,7 @@ export default function CompanyAccountFlow({
       const requestedAudience = query.get("audience");
       const requestedGoal = query.get("goal");
       const contextualAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
-      setAudience((params.get("account") as Audience | null) ?? contextualAudience);
+      setAudience(readGuideAudience(params.get("account")) ?? contextualAudience);
       const route = Number(params.get("route"));
       const contextualSteps = contextualAudience === "mine" ? preDeathSteps : postDeathSteps;
       const goalOrder = contextualAudience === "mine" ? (requestedGoal === "download" ? 1 : requestedGoal === "delete" ? 2 : null) : (requestedGoal === "delete" ? 1 : requestedGoal === "download" ? 2 : requestedGoal === "memorial" ? 3 : null);
@@ -84,26 +75,17 @@ export default function CompanyAccountFlow({
 
   return (
     <div className={styles.page}>
-      {!audience && (
-        <CompanyAccountSelector
-          mine={{ title: `내 ${displayName} 계정`, description: "내 데이터를 정리하거나 계정을 미리 준비하고 싶어요.", onSelect: () => navigate("mine") }}
-          deceased={{ title: `고인의 ${displayName} 계정`, description: "고인의 계정과 남은 기록을 정리하고 싶어요.", onSelect: () => navigate("deceased") }}
-        />
-      )}
-
-      {audience && selectedStep && <CompanyGuideShell
+      <CompanyGuideShell
         companyName={displayName}
-        logo={logos[company.slug]}
         locale="ko"
         audience={audience}
         routes={{ mine: preDeathSteps, deceased: postDeathSteps }}
-        selectedRouteId={selectedStep.id}
+        selectedRouteId={selectedStep?.id}
         onReset={() => navigate(null)}
-        onSelectAudience={next => navigate(next, next === audience ? selectedStep.id : null)}
         onSelectRoute={(next, id) => navigate(next, Number(id))}
       >
-        <StandardStepDetail companyName={displayName} companySlug={company.slug} audience={audience} step={selectedStep} />
-      </CompanyGuideShell>}
+        {audience && selectedStep && <StandardStepDetail companyName={displayName} companySlug={company.slug} audience={audience} step={selectedStep} />}
+      </CompanyGuideShell>
     </div>
   );
 }
@@ -113,30 +95,30 @@ function StandardStepDetail({ companyName, companySlug, audience, step }: { comp
   const actionLabel = step.id===6?"공식 안내 확인하기":step.id===1?"데이터 다운로드 안내 보기":step.id===2?"계정 삭제 안내 보기":step.id===5?"추모 계정 신청 안내 보기":step.id===3?"고인 계정 정리 도움받기":"기록 보존 안내 보기";
 
   return (
-    <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
+    <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
       <p className={styles.eyebrow}>{audience === "mine" ? `내 ${companyName} 계정` : `고인의 ${companyName} 계정`}</p>
-      <h1>{step.title}</h1>
+      <h2 className={styles.detailTitle}>{step.title}</h2>
       {step.description && <p className={styles.lead}>{step.description}</p>}
 
       <div className={styles.sections}>
-        {(step.id === 2 || step.id === 3) && <section><h2>삭제 전에 확인해 주세요</h2><ul><li>남겨둘 사진과 기록을 먼저 보관했는지 확인해요.</li><li>구독, 결제와 남은 잔액이 있는지 확인해요.</li><li>이 계정으로 로그인한 다른 서비스가 있는지 확인해요.</li><li>삭제 후 계정과 데이터의 복구 가능 여부를 공식 안내에서 확인해요.</li></ul></section>}
+        {(step.id === 2 || step.id === 3) && <section><h3>삭제 전에 확인해 주세요</h3><ul><li>남겨둘 사진과 기록을 먼저 보관했는지 확인해요.</li><li>구독, 결제와 남은 잔액이 있는지 확인해요.</li><li>이 계정으로 로그인한 다른 서비스가 있는지 확인해요.</li><li>삭제 후 계정과 데이터의 복구 가능 여부를 공식 안내에서 확인해요.</li></ul></section>}
         {documents.length > 0 && (
           <section>
-            <h2>준비할 서류</h2>
+            <h3>준비할 서류</h3>
             <ul>{documents.map((document) => <li key={document}>{document}</li>)}</ul>
             <Link className={styles.commonDocumentsLink} href="/prepare#documents">준비 페이지에서 발급 방법 보기 →</Link>
           </section>
         )}
         {step.notes && (
           <section>
-            <h2>꼭 알아둘 점</h2>
+            <h3>꼭 알아둘 점</h3>
             <p className={styles.lead}>{step.notes}</p>
           </section>
         )}
       </div>
 
       <section className={styles.officialHandoff}>
-        <h2>공식 사이트로 이동하면</h2>
+        <h3>공식 사이트로 이동하면</h3>
         <ul>
           <li>{step.id === 4 && step.link_type === "guide" ? "공식 도움말에서 기념 계정 관리자 권한을 확인할 수 있어요." : audience === "mine" ? "본인 계정 로그인이 필요할 수 있어요." : "신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요."}</li>
           <li>회사 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li>
@@ -149,6 +131,6 @@ function StandardStepDetail({ companyName, companySlug, audience, step }: { comp
       <div className={styles.actions}>
         <a className={styles.primary} href={step.url} target="_blank" rel="noopener noreferrer" aria-label={`${companyName} ${actionLabel} (새 창)`}>{actionLabel}</a>
       </div>
-    </main>
+    </article>
   );
 }

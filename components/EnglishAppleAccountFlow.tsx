@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import styles from "./GoogleAccountFlow.module.css";
 
 type Audience = "mine" | "deceased";
@@ -44,7 +43,7 @@ export default function EnglishAppleAccountFlow({ initialAudience = null }: { in
     function restore(event?: PopStateEvent) {
       const saved = event?.state?.appleAccountFlow;
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(readGuideAudience(saved.audience));
         setRoute(saved.route ?? null);
         return;
       }
@@ -54,7 +53,7 @@ export default function EnglishAppleAccountFlow({ initialAudience = null }: { in
       const requestedGoal = query.get("goal");
       const contextualAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
       const contextualRoute: RouteId | null = contextualAudience === "mine" ? (requestedGoal === "download" ? "download" : requestedGoal === "delete" ? "delete-mine" : null) : contextualAudience === "deceased" && requestedGoal === "delete" ? "delete-account" : null;
-      setAudience((params.get("account") as Audience | null) ?? contextualAudience ?? initialAudience);
+      setAudience(readGuideAudience(params.get("account")) ?? contextualAudience ?? initialAudience);
       setRoute((params.get("route") as RouteId | null) ?? contextualRoute);
     }
     restore();
@@ -79,35 +78,17 @@ export default function EnglishAppleAccountFlow({ initialAudience = null }: { in
 
   return (
     <div className={styles.page}>
-      {!audience && (
-        <CompanyAccountSelector
-          locale="en"
-          mine={{
-            title: "My Apple account",
-            description: "I want to designate a Legacy Contact and prepare an access key.",
-            onSelect: () => navigate({ audience: "mine" }),
-          }}
-          deceased={{
-            title: "A deceased person’s Apple account",
-            description: "I need to request access to account data or handle account closure.",
-            onSelect: () => navigate({ audience: "deceased" }),
-          }}
-        />
-      )}
-
-      {audience && <CompanyGuideShell
+      <CompanyGuideShell
         companyName="Apple"
-        logo="/logos/apple.svg"
         locale="en"
         audience={audience}
         routes={routes}
         selectedRouteId={route ?? undefined}
         onReset={reset}
-        onSelectAudience={next => navigate({ audience: next, route: next === audience ? route : null })}
         onSelectRoute={(next, id) => navigate({ audience: next, route: id as RouteId })}
       >
       {route && <Detail route={route} />}
-    </CompanyGuideShell>}
+    </CompanyGuideShell>
     </div>
   );
 }
@@ -371,9 +352,9 @@ function DetailPage({
   );
 
   return (
-    <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
+    <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
       <p className={styles.eyebrow}>{eyebrow}</p>
-      <h1>{title}</h1>
+      <h2 className={styles.detailTitle}>{title}</h2>
       <p className={styles.lead}>{intro}</p>
       {warning && (
         <div className={styles.warning}>
@@ -384,7 +365,7 @@ function DetailPage({
       <div className={styles.sections}>
         {sections.map(([heading, items]) => (
           <section key={heading}>
-            <h2>{heading}</h2>
+            <h3>{heading}</h3>
             <ul>
               {items.map((item) => (
                 <li key={item}>{item}</li>
@@ -400,7 +381,7 @@ function DetailPage({
       )}
 
       <section className={styles.officialHandoff}>
-        <h2>When you open Apple's official page</h2>
+        <h3>When you open Apple's official page</h3>
         <ul>
           <li>Apple Account sign-in or Legacy Contact access key verification may be required.</li>
           <li>Apple may require official certified death certificates and proof of estate authority.</li>
@@ -420,7 +401,7 @@ function DetailPage({
           {primary.label} ↗
         </a>
       </div>
-    </main>
+    </article>
   );
 }
 

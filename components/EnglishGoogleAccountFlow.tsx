@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import styles from "./GoogleAccountFlow.module.css";
 
 type Audience = "mine" | "deceased";
@@ -41,7 +40,7 @@ export default function EnglishGoogleAccountFlow({ initialAudience = null }: { i
       const saved = event?.state?.googleAccountFlow;
 
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(readGuideAudience(saved.audience));
         setRoute(saved.route ?? null);
         setReceiverStatus(saved.receiverStatus ?? null);
         return;
@@ -53,9 +52,10 @@ export default function EnglishGoogleAccountFlow({ initialAudience = null }: { i
       const requestedGoal = query.get("goal");
       const contextualAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
       const contextualRoute: RouteId | null = contextualAudience === "mine" ? (requestedGoal === "download" ? "download" : requestedGoal === "delete" ? "delete-mine" : null) : contextualAudience === "deceased" ? (requestedGoal === "delete" ? "close-deceased" : requestedGoal === "download" ? "receive-data" : null) : null;
-      setAudience((params.get("account") as Audience | null) ?? contextualAudience ?? initialAudience);
+      setAudience(readGuideAudience(params.get("account")) ?? contextualAudience ?? initialAudience);
       setRoute((params.get("route") as RouteId | null) ?? contextualRoute);
-      setReceiverStatus((params.get("receiver") as ReceiverStatus | null) ?? null);
+      const receiver = params.get("receiver");
+      setReceiverStatus(receiver === "designated" || receiver === "not-designated" || receiver === "unknown" ? receiver : null);
     }
 
     restoreFromHistory();
@@ -95,31 +95,13 @@ export default function EnglishGoogleAccountFlow({ initialAudience = null }: { i
 
   return (
     <div className={styles.page}>
-      {!audience && (
-        <CompanyAccountSelector
-          locale="en"
-          mine={{
-            title: "My Google account",
-            description: "I want to set up posthumous plans or organize my personal data.",
-            onSelect: () => navigate({ audience: "mine" }),
-          }}
-          deceased={{
-            title: "A deceased person’s Google account",
-            description: "I need to handle the deceased person’s data, account, or remaining funds.",
-            onSelect: () => navigate({ audience: "deceased" }),
-          }}
-        />
-      )}
-
-      {audience && <CompanyGuideShell
+      <CompanyGuideShell
         companyName="Google"
-        logo="/logos/google.svg"
         locale="en"
         audience={audience}
         routes={routes}
         selectedRouteId={route ?? undefined}
         onReset={reset}
-        onSelectAudience={next => navigate({ audience: next, route: next === audience ? route : null, receiverStatus: next === audience ? receiverStatus : null })}
         onSelectRoute={(next, id) => navigate({ audience: next, route: id as RouteId })}
       >
       {route === "receive-data" && !receiverStatus && (
@@ -149,7 +131,7 @@ export default function EnglishGoogleAccountFlow({ initialAudience = null }: { i
 
       {route && route !== "receive-data" && <Detail route={route} />}
       {route === "receive-data" && receiverStatus && <DataRequestDetail status={receiverStatus} />}
-    </CompanyGuideShell>}
+    </CompanyGuideShell>
     </div>
   );
 }
@@ -168,12 +150,12 @@ function StepShell({
   compact?: boolean;
 }) {
   return (
-    <main className={`${styles.shell} ${compact ? styles.compact : ""}`}>
+    <article className={`${styles.shell} ${compact ? styles.compact : ""}`}>
       <p className={styles.eyebrow}>{eyebrow}</p>
-      <h1>{title}</h1>
+      <h2 className={styles.detailTitle}>{title}</h2>
       <p className={styles.lead}>{description}</p>
       <div className={styles.choices}>{children}</div>
-    </main>
+    </article>
   );
 }
 
@@ -442,9 +424,9 @@ function DetailPage({
   );
 
   return (
-    <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
+    <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}>
       <p className={styles.eyebrow}>{eyebrow}</p>
-      <h1>{title}</h1>
+      <h2 className={styles.detailTitle}>{title}</h2>
       <p className={styles.lead}>{intro}</p>
       {warning && (
         <div className={styles.warning}>
@@ -455,7 +437,7 @@ function DetailPage({
       <div className={styles.sections}>
         {sections.map(([heading, items]) => (
           <section key={heading}>
-            <h2>{heading}</h2>
+            <h3>{heading}</h3>
             <ul>
               {items.map((item) => (
                 <li key={item}>{item}</li>
@@ -472,7 +454,7 @@ function DetailPage({
       {note && <p className={styles.note}>{note}</p>}
 
       <section className={styles.officialHandoff}>
-        <h2>When you open Google's official page</h2>
+        <h3>When you open Google's official page</h3>
         <ul>
           <li>Google account sign-in or official applicant identity verification may be required.</li>
           <li>Google may ask for additional legal or regional estate documentation.</li>
@@ -494,7 +476,7 @@ function DetailPage({
           </a>
         )}
       </div>
-    </main>
+    </article>
   );
 }
 

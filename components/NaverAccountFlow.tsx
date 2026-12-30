@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
-import CompanyAccountSelector from "@/components/CompanyAccountSelector";
+import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
 import styles from "./GoogleAccountFlow.module.css";
 import GuideCompletion from "@/components/GuideCompletion";
 
@@ -42,7 +41,7 @@ export default function NaverAccountFlow({ initialAudience = null }: { initialAu
     function restoreFromHistory(event?: PopStateEvent) {
       const saved = event?.state?.naverAccountFlow;
       if (saved) {
-        setAudience(saved.audience ?? null);
+        setAudience(readGuideAudience(saved.audience));
         setKnowsId(saved.knowsId ?? null);
         setRoute(saved.route ?? null);
         return;
@@ -52,9 +51,10 @@ export default function NaverAccountFlow({ initialAudience = null }: { initialAu
       const requestedAudience = query.get("audience");
       const requestedGoal = query.get("goal");
       const contextualAudience = requestedAudience === "mine" || requestedAudience === "deceased" ? requestedAudience : null;
-      const savedAudience = params.get("account") as Audience | null;
+      const savedAudience = readGuideAudience(params.get("account"));
       setAudience(savedAudience ?? (params.has("knows-id") ? "deceased" : contextualAudience));
-      setKnowsId((params.get("knows-id") as KnowsId | null) ?? null);
+      const knows = params.get("knows-id");
+      setKnowsId(knows === "yes" || knows === "no" ? knows : null);
       const queryGoal = new URLSearchParams(window.location.search).get("goal");
       const account = params.get("account") ?? new URLSearchParams(window.location.search).get("audience") ?? initialAudience;
       const goalRoute = account === "mine" ? (queryGoal === "delete" ? "delete-mine" : "download") : (queryGoal === "delete" ? "delete" : queryGoal === "download" ? "backup" : null);
@@ -85,20 +85,13 @@ export default function NaverAccountFlow({ initialAudience = null }: { initialAu
 
   return (
     <div className={styles.page}>
-      {!audience && <CompanyAccountSelector
-        mine={{ title: "내 네이버 계정", description: "내 데이터와 게시물을 정리하거나 계정을 탈퇴하고 싶어요.", onSelect: () => navigate({ audience: "mine" }) }}
-        deceased={{ title: "고인의 네이버 계정", description: "고인의 공개 게시물, 계정 또는 네이버페이 잔액을 정리하고 싶어요.", onSelect: () => navigate({ audience: "deceased" }) }}
-      />}
-
-      {audience && <CompanyGuideShell
+      <CompanyGuideShell
         companyName="네이버"
-        logo="/logos/naver.svg"
         locale="ko"
         audience={audience}
         routes={helpRoutes}
         selectedRouteId={route ?? undefined}
         onReset={reset}
-        onSelectAudience={next => navigate({ audience: next, route: next === audience ? route : null, knowsId: next === audience ? knowsId : null })}
         onSelectRoute={(next, id) => navigate({ audience: next, route: id as RouteId, knowsId: next === audience ? knowsId : null })}
       >
         {audience === "mine" && <MineDetail goal={route === "delete-mine" ? "delete" : "download"} />}
@@ -111,13 +104,13 @@ export default function NaverAccountFlow({ initialAudience = null }: { initialAu
       {audience === "deceased" && knowsId === "yes" && route === "backup" && <BackupDetail />}
       {audience === "deceased" && knowsId === "yes" && route === "delete" && <DeleteDetail />}
       {audience === "deceased" && knowsId === "yes" && route === "npay" && <NpayDetail />}
-      </CompanyGuideShell>}
+      </CompanyGuideShell>
     </div>
   );
 }
 
 function StepShell({ eyebrow, title, description, children }: { eyebrow: string; title: string; description: string; children: React.ReactNode }) {
-  return <main className={`${styles.shell} ${styles.compact}`}><p className={styles.eyebrow}>{eyebrow}</p><h1>{title}</h1><p className={styles.lead}>{description}</p><div className={styles.choices}>{children}</div></main>;
+  return <article className={`${styles.shell} ${styles.compact}`}><p className={styles.eyebrow}>{eyebrow}</p><h2 className={styles.detailTitle}>{title}</h2><p className={styles.lead}>{description}</p><div className={styles.choices}>{children}</div></article>;
 }
 
 function Choice({ title, description, onClick }: { title: string; description: string; onClick: () => void }) {
@@ -165,9 +158,9 @@ function NpayDetail() {
 type Section = [string, string[]];
 type DocumentItem = { title: string; description: string; badge: string; href?: string };
 function DetailPage({ eyebrow, title, intro, warning, note, sections = [], documents, link, sourceLink, action }: { eyebrow: string; title: string; intro: string; warning?: string; note?: string; sections?: Section[]; documents?: DocumentItem[]; link?: { label: string; href: string }; sourceLink?: { label: string; href: string }; action?: { label: string; onClick: () => void } }) {
-  return <main className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{eyebrow}</p><h1>{title}</h1><p className={styles.lead}>{intro}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{warning}</p></div>}{sections.length > 0 && <div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h2>{heading}</h2><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}</div>}{documents && <DocumentGuide documents={documents} />}{note && <p className={styles.note}>{note}</p>}{sourceLink && <p><a className={styles.commonDocumentsLink} href={sourceLink.href} target="_blank" rel="noopener noreferrer">{sourceLink.label} →</a></p>}{link && <section className={styles.officialHandoff}><h2>공식 사이트로 이동하면</h2><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"네이버 계정 로그인이 필요할 수 있어요."}</li><li>네이버 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}<div className={styles.actions}>{action && <button type="button" className={styles.secondary} onClick={action.onClick}>{action.label}</button>}{link && <a className={styles.primary} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>}</div><GuideCompletion company="네이버" task={title} href="/company/naver" /></main>;
+  return <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{eyebrow}</p><h2 className={styles.detailTitle}>{title}</h2><p className={styles.lead}>{intro}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{warning}</p></div>}{sections.length > 0 && <div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h3>{heading}</h3><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}</div>}{documents && <DocumentGuide documents={documents} />}{note && <p className={styles.note}>{note}</p>}{sourceLink && <p><a className={styles.commonDocumentsLink} href={sourceLink.href} target="_blank" rel="noopener noreferrer">{sourceLink.label} →</a></p>}{link && <section className={styles.officialHandoff}><h3>공식 사이트로 이동하면</h3><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"네이버 계정 로그인이 필요할 수 있어요."}</li><li>네이버 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}<div className={styles.actions}>{action && <button type="button" className={styles.secondary} onClick={action.onClick}>{action.label}</button>}{link && <a className={styles.primary} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>}</div><GuideCompletion company="네이버" task={title} href="/company/naver" /></article>;
 }
 
 function DocumentGuide({ documents }: { documents: DocumentItem[] }) {
-  return <section className={styles.documentGuide}><h2>서류는 여기에서 준비할 수 있어요</h2><p>네이버가 요청하는 서류를 확인한 뒤 필요한 것만 준비해 주세요.</p><div className={styles.documentList}>{documents.map((document) => <article className={styles.documentItem} key={document.title}><span className={styles.documentIcon} aria-hidden="true">{document.href ? "📄" : "🏥"}</span><div><h3>{document.title}</h3><p>{document.description}</p></div>{document.href ? <a className={styles.documentBadge} href={document.href} target="_blank" rel="noopener noreferrer">{document.badge}</a> : <span className={styles.documentBadge}>{document.badge}</span>}</article>)}</div><Link className={styles.commonDocumentsLink} href="/prepare#documents">준비서류에서 발급 방법 보기 →</Link></section>;
+  return <section className={styles.documentGuide}><h3>서류는 여기에서 준비할 수 있어요</h3><p>네이버가 요청하는 서류를 확인한 뒤 필요한 것만 준비해 주세요.</p><div className={styles.documentList}>{documents.map((document) => <article className={styles.documentItem} key={document.title}><span className={styles.documentIcon} aria-hidden="true">{document.href ? "📄" : "🏥"}</span><div><h3>{document.title}</h3><p>{document.description}</p></div>{document.href ? <a className={styles.documentBadge} href={document.href} target="_blank" rel="noopener noreferrer">{document.badge}</a> : <span className={styles.documentBadge}>{document.badge}</span>}</article>)}</div><Link className={styles.commonDocumentsLink} href="/prepare#documents">준비서류에서 발급 방법 보기 →</Link></section>;
 }
