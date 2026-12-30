@@ -18,7 +18,6 @@ export default function EnglishPreparePage() {
     <main className={styles.page}>
       <div className="container">
         <header className={styles.heading}>
-          <p className="eyebrow">DOCUMENTS</p>
           <h1>Get your documents ready</h1>
           <p>Review documents commonly requested before you start with a specific company.</p>
         </header>

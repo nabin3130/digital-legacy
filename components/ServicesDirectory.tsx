@@ -102,6 +102,7 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
         <header className={styles.heading}>
           <h1>{t.title}</h1>
           <p>{t.description}</p>
+          <Link href={locale === "en" ? "/en/compare" : "/compare"} className={styles.compareLink}>{locale === "en" ? "Compare digital legacy policies" : "회사별 디지털 유산 정책 비교"} →</Link>
           <div className={styles.searchArea}>
             <label htmlFor="directory-search">{t.searchLabel}</label>
             <div className={styles.searchBox}>

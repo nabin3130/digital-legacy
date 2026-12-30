@@ -22,8 +22,8 @@ type PublicRoute = {
 const STATIC_ROUTES: PublicRoute[] = [
   { path: "/", changeFrequency: "weekly", priority: 1, lastModified: "2026-12-30" },
   { path: "/services", changeFrequency: "weekly", priority: 0.9, lastModified: "2026-12-30" },
-  { path: "/prepare", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-08-23" },
-  { path: "/compare", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-08-23" },
+  { path: "/prepare", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-30" },
+  { path: "/compare", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-30" },
   { path: "/guide", changeFrequency: "monthly", priority: 0.7, lastModified: "2026-08-23" },
   { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: "2026-08-23" },
   { path: "/updates", changeFrequency: "weekly", priority: 0.6, lastModified: "2026-08-23" },
