@@ -215,7 +215,7 @@ test('focused Apple guidance keeps the overview on entry, moves source below and
   }
 });
 
-test('guided entry keeps the selected situation, opens topics first, and restores the same list after viewing instructions', async () => {
+test('guided entry shows the full company overview and both topic groups, and restores them after viewing instructions', async () => {
   const { companies } = require('../lib/data.ts');
   const { getCompanySteps } = require('../lib/company-guidance.ts');
   for(const english of [false,true]) for(const slug of ['apple','google','naver','kakao','microsoft']) for(const preferredAudience of ['mine','deceased']){
@@ -230,9 +230,15 @@ test('guided entry keeps the selected situation, opens topics first, and restore
     const {host,close}=await mount(component,base+'?topics='+preferredAudience,props,presentation);
     try{
       assert.equal(host.querySelector('[data-guide-detail]'),null);
-      assert.match(host.querySelector('[data-guide-topics-heading]').textContent,preferredAudience==='mine'?/내 계정|Plan ahead/:/고인의 계정|deceased/);
-      assert.equal(host.querySelector('details').open,false);
-      const first=host.querySelector('ul li button');
+      assert.match(host.querySelector('[data-guide-topics-heading]').textContent,/어떤 도움이 필요하세요|What would you like help with/);
+      assert.ok([...host.querySelectorAll('p')].some(p=>p.textContent==='overview'));
+      assert.equal(host.querySelector('details'),null);
+      const groups=[...host.querySelectorAll('section h3')];
+      assert.equal(groups.length,2);
+      assert.match(groups[0].textContent,/내 계정|Plan ahead/);
+      assert.match(groups[1].textContent,/고인의 계정|deceased/);
+      assert.equal(host.querySelector('a[href*="#audience="]').getAttribute('href'),(english?'/en':'/')+'#audience='+preferredAudience);
+      const first=groups[preferredAudience==='mine'?0:1].parentElement.querySelector('ul li button');
       assert.ok(first);
       await settle(()=>first.click());
       assert.ok(host.querySelector('[data-guide-detail]'));
@@ -240,6 +246,7 @@ test('guided entry keeps the selected situation, opens topics first, and restore
       await settle(()=>host.querySelector('section > button').click());
       assert.equal(host.querySelector('[data-guide-detail]'),null);
       assert.equal(new URLSearchParams(window.location.search).get('topics'),preferredAudience);
+      assert.equal(host.querySelectorAll('section h3').length,2);
     }finally{await close();}
   }
 });
