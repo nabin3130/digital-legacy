@@ -73,10 +73,10 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
     focusHeading("[data-guide-topics-heading]");
   }
 
-  function topicGroups(compact: boolean, visibleGroups: readonly GuideAudience[] = groups, hideHeading = false) {
-    return visibleGroups.map(group => (
+  function topicGroups(compact: boolean) {
+    return groups.map(group => (
       <div className={compact ? styles.menuGroup : styles.topicGroup} key={group}>
-        {!hideHeading && <h3>{groupTitle(group)}</h3>}
+        <h3>{groupTitle(group)}</h3>
         {routes[group].length > 0 ? (
           <ul className={styles.topicList}>
             {routes[group].map(route => (
@@ -102,29 +102,18 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
     <section ref={root} className={`${styles.shell} ${showingDetail ? styles.focusedShell : ""}`} aria-label={en ? `${companyName} help` : `${companyName} 도움말`}>
       {!showingDetail ? (
         <>
-          {preferred ? (
-            <>
-              <Link className={`${styles.back} ${styles.backLink}`} href={`${prefix || "/"}#audience=${preferred}`}>← {en ? "Choose another service" : "다른 서비스 선택하기"}</Link>
-              {presentation?.identity}
-            </>
-          ) : presentation && <div className={styles.entryOverview}>{presentation.overview}</div>}
+          {preferred && <Link className={`${styles.back} ${styles.backLink}`} href={`${prefix || "/"}#audience=${preferred}`}>← {en ? "Choose another service" : "다른 서비스 선택하기"}</Link>}
+          {presentation && <div className={styles.entryOverview}>{presentation.overview}</div>}
           <h2 data-guide-topics-heading tabIndex={-1} className={styles.title}>
-            {preferred ? groupTitle(preferred) : en ? "What would you like help with?" : "어떤 도움이 필요하세요?"}
+            {en ? "What would you like help with?" : "어떤 도움이 필요하세요?"}
           </h2>
-          <div className={`${styles.topicGrid} ${preferred ? styles.singleGroup : ""}`}>
-            {topicGroups(false, preferred ? [preferred] : groups, Boolean(preferred))}
-          </div>
-          {preferred && <details className={styles.otherTopics}>
-            <summary>{en ? "View help for the other situation" : "다른 상황의 도움 항목 보기"}</summary>
-            <div className={styles.topicGrid + " " + styles.singleGroup}>{topicGroups(false, [preferred === "mine" ? "deceased" : "mine"])}</div>
-          </details>}
+          <div className={styles.topicGrid}>{topicGroups(false)}</div>
           <div className={styles.documents}>
             <span>{en ? "Check commonly requested documents before applying." : "신청 전에 공통 준비서류를 확인하세요."}</span>
             <Link href={en ? "/en/prepare#documents" : "/prepare#documents"}>
               {en ? "View required documents" : "준비서류 보기"} <ChevronIcon />
             </Link>
           </div>
-          {preferred && presentation?.source}
         </>
       ) : (
         <>
