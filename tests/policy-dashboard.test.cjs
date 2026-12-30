@@ -7,7 +7,7 @@ const ts = require("typescript");
 const old = require.extensions[".ts"];
 require.extensions[".ts"] = (mod, filename) => mod._compile(ts.transpileModule(fs.readFileSync(filename,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,filename);
 const { companies } = require("../lib/data.ts");
-const { dashboardRows, dashboardCounts, dashboardKeys } = require("../lib/policy-dashboard.ts");
+const { dashboardRows, dashboardCounts, dashboardKeys, dashboardOverview } = require("../lib/policy-dashboard.ts");
 require.extensions[".ts"] = old;
 const rows = dashboardRows(companies);
 const row = slug => rows.find(r => r.company.slug === slug);
@@ -28,4 +28,11 @@ test("own backups are not inherited access",()=>{
   assert.equal(row("dcinside").confirmed,0);
   assert.equal(row("meta").confirmed,4);
   assert.equal(row("apple").values.memorial,"no");
+});
+
+test("homepage figures match the dashboard and update with additional published policies",()=>{
+  const counts = dashboardOverview(companies);
+  assert.deepEqual(counts, { total: rows.length, deceasedDeletion: dashboardCounts(rows,"deceasedDeletion").yes+dashboardCounts(rows,"deceasedDeletion").partial, memorial: dashboardCounts(rows,"memorial").yes+dashboardCounts(rows,"memorial").partial });
+  const added = { ...companies[0], slug:"test-new", accountDeletion:"partial", memorialAccount:"unknown" };
+  assert.deepEqual(dashboardOverview([...companies,added]), { total:counts.total+1, deceasedDeletion:counts.deceasedDeletion+1, memorial:counts.memorial });
 });

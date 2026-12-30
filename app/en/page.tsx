@@ -16,6 +16,7 @@ import GuideProgress from "@/components/GuideProgress";
 import { ChevronIcon, GoalIcon, SearchIcon } from "@/components/GuideIcons";
 import { useCompositionSearch } from "@/components/useCompositionSearch";
 import HomeWizardStage from "@/components/HomeWizardStage";
+import HomePolicyOverview from "@/components/HomePolicyOverview";
 import { useHomeJourney } from "@/components/useHomeJourney";
 
 const services = getServices("en");
@@ -281,10 +282,7 @@ export default function EnglishHomePage() {
         </div>
       </section>}
       </HomeWizardStage>
-
-      
-
-      
+      {step === "audience" && <HomePolicyOverview locale="en" />}
     </main>
   );
 }

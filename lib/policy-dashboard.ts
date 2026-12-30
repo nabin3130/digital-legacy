@@ -37,3 +37,13 @@ export function dashboardCounts(rows: ReturnType<typeof dashboardRows>, key: Das
   for (const row of rows) counts[row.values[key]]++;
   return counts;
 }
+
+/** Home overview uses exactly the same published policies and support definition as the comparison. */
+export function dashboardOverview(policies: readonly CompanyPolicy[]) {
+  const rows = dashboardRows(policies);
+  const supported = (key: DashboardKey) => {
+    const counts = dashboardCounts(rows, key);
+    return counts.yes + counts.partial;
+  };
+  return { total: rows.length, deceasedDeletion: supported("deceasedDeletion"), memorial: supported("memorial") };
+}
