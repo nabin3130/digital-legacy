@@ -6,7 +6,7 @@ import { Suspense, useMemo, useRef, useState } from "react";
 import { ChevronIcon, SearchIcon } from "@/components/GuideIcons";
 import { useCompositionSearch } from "@/components/useCompositionSearch";
 import {
-  DIRECTORY_BATCH_SIZE, filterServices, getActiveCategories, getDirectoryServices,
+  DIRECTORY_BATCH_SIZE, getDirectorySearchResults, getDirectoryServices, sortDirectoryServices,
   type ServiceFilter, type ServiceLocale,
 } from "@/lib/service-catalog";
 import { KISO_MEMBER_SOURCE } from "@/lib/kiso-members";
@@ -24,7 +24,8 @@ const copy = {
     emptyTitle: "등록된 안내를 찾지 못했어요.",
     emptyText: "다른 이름으로 검색하거나 전체 서비스에서 찾아보세요.",
     reset: "전체 서비스 보기",
-    action: "안내 보기",
+    service: "서비스",
+    guidance: "안내 내용",
     more: "서비스 더 보기",
     count: (n: number) => `${n}개 서비스`,
     research: "정책 조사 중",
@@ -45,7 +46,8 @@ const copy = {
     emptyTitle: "No matching guides found",
     emptyText: "Try another name or browse all services.",
     reset: "View all services",
-    action: "View guide",
+    service: "Service",
+    guidance: "Guide",
     more: "Show more services",
     count: (n: number) => `${n} ${n === 1 ? "service" : "services"}`,
     research: "Policy under review",
@@ -61,35 +63,37 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
   const t = copy[locale];
   const search = useCompositionSearch(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [category, setCategory] = useState<ServiceFilter>("all");
-  const [pagination, setPagination] = useState({ query: "", category: "all" as ServiceFilter, limit: DIRECTORY_BATCH_SIZE });
+  const [selection, setSelection] = useState({ query: initialQuery, category: "all" as ServiceFilter, limit: DIRECTORY_BATCH_SIZE });
   const [showResearch, setShowResearch] = useState(false);
-  const services = useMemo(() => getDirectoryServices(locale), [locale]);
+  const services = useMemo(() => sortDirectoryServices(getDirectoryServices(locale), locale), [locale]);
   const searchable = useMemo(() => showResearch || search.query.trim() ? services : services.filter(item => item.availability === "published"), [showResearch, search.query, services]);
-  const categories = getActiveCategories(searchable);
-  const activeCategory = category === "all" || categories.some(item => item.id === category) ? category : "all";
-  const filtered = useMemo(() => filterServices(searchable, search.query, activeCategory), [searchable, search.query, activeCategory]);
-  const limit = pagination.query === search.query && pagination.category === activeCategory
-    ? pagination.limit : DIRECTORY_BATCH_SIZE;
+  // Reset the filter and page when a new committed query arrives (not mid-IME).
+  const current = selection.query === search.query ? selection
+    : { query: search.query, category: "all" as ServiceFilter, limit: DIRECTORY_BATCH_SIZE };
+  if (current !== selection) setSelection(current);
+  const { categories, activeCategory, filtered, total } = useMemo(
+    () => getDirectorySearchResults(searchable, search.query, current.category),
+    [searchable, search.query, current.category],
+  );
+  const limit = current.category === activeCategory ? current.limit : DIRECTORY_BATCH_SIZE;
+  const searching = Boolean(search.query.trim());
   const visible = filtered.slice(0, limit);
 
   function clearSearch() {
     search.reset("");
-    setPagination({ query: "", category, limit: DIRECTORY_BATCH_SIZE });
+    setSelection({ query: "", category: "all", limit: DIRECTORY_BATCH_SIZE });
     inputRef.current?.focus();
   }
 
   function resetFilters() {
     search.reset("");
-    setCategory("all");
     setShowResearch(false);
-    setPagination({ query: "", category: "all", limit: DIRECTORY_BATCH_SIZE });
+    setSelection({ query: "", category: "all", limit: DIRECTORY_BATCH_SIZE });
     inputRef.current?.focus();
   }
 
   function chooseCategory(next: ServiceFilter) {
-    setCategory(next);
-    setPagination({ query: search.query, category: next, limit: DIRECTORY_BATCH_SIZE });
+    setSelection({ query: search.query, category: next, limit: DIRECTORY_BATCH_SIZE });
   }
 
   return (
@@ -109,40 +113,54 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
             </div>
           </div>
         </header>
-        <div className={styles.filters} role="group" aria-label={t.filterLabel}>
-          <button type="button" aria-pressed={activeCategory === "all"} onClick={() => chooseCategory("all")}>{t.all}</button>
+        {categories.length > 0 && <div className={styles.filters} role="group" aria-label={t.filterLabel}>
+          <button type="button" aria-pressed={activeCategory === "all"} onClick={() => chooseCategory("all")}>
+            {t.all}{searching && <span className={styles.facetCount}> {total}</span>}
+          </button>
           {categories.map(item => (
             <button type="button" key={item.id} aria-pressed={activeCategory === item.id}
-              onClick={() => chooseCategory(item.id)}>{item.label[locale]}</button>
+              onClick={() => chooseCategory(item.id)}>{item.label[locale]}{searching && <span className={styles.facetCount}> {item.count}</span>}</button>
           ))}
-        </div>
+        </div>}
         <div className={styles.resultBar}>
           <p className={styles.resultCount} aria-live="polite" aria-atomic="true">{t.count(filtered.length)}</p>
-          {!search.query.trim() && <label className={styles.researchToggle}>
-            <input type="checkbox" checked={showResearch} onChange={e => { setShowResearch(e.target.checked); setCategory("all"); setPagination({ query: search.query, category: "all", limit: DIRECTORY_BATCH_SIZE }); }} />
+          {!searching && <label className={styles.researchToggle}>
+            <input type="checkbox" checked={showResearch} onChange={e => { setShowResearch(e.target.checked); setSelection({ query: search.query, category: "all", limit: DIRECTORY_BATCH_SIZE }); }} />
             {t.researchToggle}
           </label>}
         </div>
 
-        <div className={styles.list}>
-          {visible.map(service => service.availability === "published" ? (
-            <Link href={`${locale === "en" ? "/en" : ""}/company/${service.slug}`} key={service.slug} className={styles.serviceCard}>
-              <img src={service.logo} alt="" width={40} height={40} />
-              <span className={styles.cardText}>
-                <strong>{service.name}</strong>
-                <small>{service.summary}</small>
-              </span>
-              <span className={styles.cardAction}>{t.action}<ChevronIcon /></span>
-            </Link>
-          ) : (
-            <article key={service.slug} className={`${styles.serviceCard} ${styles.researchCard}`}>
-              <span className={styles.researchIcon} aria-hidden="true">{service.name.slice(0, 1)}</span>
-              <span className={styles.cardText}><strong>{service.name}</strong><small>{t.research}</small></span>
-              <a className={styles.researchLink} href={service.website} target="_blank" rel="noopener noreferrer">{t.website} ↗</a>
-            </article>
-          ))}
-
-        </div>
+        {visible.length > 0 && <>
+          <div className={styles.listHeader} aria-hidden="true">
+            <span>{t.service}</span><span>{t.guidance}</span>
+          </div>
+          <ul className={styles.list}>
+            {visible.map(service => (
+              <li key={service.slug} className={styles.listItem}>
+                {service.availability === "published" ? (
+                  <Link href={`${locale === "en" ? "/en" : ""}/company/${service.slug}`} className={styles.serviceRow}>
+                    <span className={styles.identity}>
+                      <img src={service.logo} alt="" width={32} height={32} />
+                      <strong>{service.name}</strong>
+                    </span>
+                    <span className={styles.summary}>{service.summary}</span>
+                    <span className={styles.rowAction} aria-hidden="true"><ChevronIcon /></span>
+                  </Link>
+                ) : (
+                  <div className={`${styles.serviceRow} ${styles.researchRow}`}>
+                    <span className={styles.identity}>
+                      <span className={styles.researchIcon} aria-hidden="true">{service.name.slice(0, 1)}</span>
+                      <strong>{service.name}</strong>
+                    </span>
+                    <span className={styles.summary}>{t.research}</span>
+                    <a className={styles.researchLink} href={service.website} target="_blank" rel="noopener noreferrer"
+                      aria-label={`${service.name}: ${t.website}`}>{t.website} ↗</a>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>}
         {filtered.some(item => item.availability === "research") && <p className={styles.researchNote}>{t.researchHelp} <a href={KISO_MEMBER_SOURCE} target="_blank" rel="noopener noreferrer">{t.source} ↗</a></p>}
         {!filtered.length && (
           <div className={styles.empty}>
@@ -155,7 +173,7 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
           <div className={styles.moreRow}>
             <button type="button" className={styles.moreButton}
               aria-label={t.more}
-              onClick={() => setPagination({ query: search.query, category: activeCategory, limit: limit + DIRECTORY_BATCH_SIZE })}>
+              onClick={() => setSelection({ query: search.query, category: activeCategory, limit: limit + DIRECTORY_BATCH_SIZE })}>
               {t.remaining(Math.min(DIRECTORY_BATCH_SIZE, filtered.length - visible.length))}
             </button>
           </div>
