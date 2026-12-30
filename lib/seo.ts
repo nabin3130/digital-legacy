@@ -16,6 +16,12 @@ export const COMPANY_NAMES = {
   naver: { ko: "네이버", en: "Naver" },
   kakao: { ko: "카카오", en: "Kakao" },
   x: { ko: "X", en: "X" },
+  microsoft: { ko: "마이크로소프트", en: "Microsoft" },
+  tiktok: { ko: "틱톡", en: "TikTok" },
+  snapchat: { ko: "스냅챗", en: "Snapchat" },
+  notion: { ko: "노션", en: "Notion" },
+  dcinside: { ko: "디시인사이드", en: "DC Inside" },
+
 } as const;
 
 export type CompanySlug = keyof typeof COMPANY_NAMES;
@@ -127,3 +133,4 @@ export function companyMetadata(locale: Locale, slug: string, description: strin
     ogType: "article",
   });
 }
+

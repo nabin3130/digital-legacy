@@ -14,6 +14,11 @@ const logos: Record<string, string> = {
   naver: "/logos/naver.svg",
   kakao: "/logos/kakao.webp",
   x: "/logos/x.svg",
+  dcinside: "/logos/dcinside.svg",
+  notion: "/logos/notion.svg",
+  snapchat: "/logos/snapchat.svg",
+  tiktok: "/logos/tiktok.svg",
+  microsoft: "/logos/microsoft.svg",
 };
 
 const displayNames: Record<string, string> = {
@@ -25,6 +30,11 @@ const displayNames: Record<string, string> = {
   naver: "네이버",
   kakao: "카카오",
   x: "엑스",
+  dcinside: "디시인사이드",
+  notion: "노션",
+  snapchat: "스냅챗",
+  tiktok: "틱톡",
+  microsoft: "마이크로소프트",
 };
 
 const koreanProducts:Record<string,string>={Gmail:"지메일",YouTube:"유튜브","Google Photos":"구글 포토","Google Drive":"구글 드라이브","Google Calendar":"구글 캘린더",iCloud:"아이클라우드",Photos:"사진",Notes:"메모",Mail:"메일","iCloud Drive":"아이클라우드 드라이브",Facebook:"페이스북",Messenger:"메신저",Instagram:"인스타그램","Instagram Direct":"인스타그램 다이렉트","Samsung Account":"삼성 계정","Samsung Cloud":"삼성 클라우드","Samsung Notes":"삼성 노트",Calendar:"캘린더","Voice Recorder":"음성 녹음","Kakao Account":"카카오 계정","KakaoTalk":"카카오톡","KakaoStory":"카카오스토리",Daum:"다음","Brunch Story":"브런치스토리",Posts:"게시물",Media:"미디어","Direct Messages":"쪽지",Spaces:"스페이스"};
@@ -103,3 +113,4 @@ export function CompanyGuidePage({ company, locale = "ko", children }: { company
     source={<CompanyPolicyOverview company={company} locale={locale} variant="source" />}
   >{children}</CompanyGuidePresentation>;
 }
+

@@ -1,3 +1,4 @@
+import { addedPolicies } from "./new-company-content";
 import type { CompanyPolicy } from "./types";
 
 export const companies: CompanyPolicy[] = [
@@ -259,5 +260,6 @@ export const companies: CompanyPolicy[] = [
       { label: "사망자 계정 비활성화 요청", url: "https://help.x.com/en/forms/account-access/deactivate-or-close-account/deactivate-account-for-deceased" }
     ],
     lastUpdated: "2026-12-28"
-  }
+  },
+  ...addedPolicies,
 ];

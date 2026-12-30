@@ -1,3 +1,4 @@
+import { addedCatalog } from "./new-company-content";
 import { matchesServiceQuery } from "./hangul-search";
 import { kisoMembers } from "./kiso-members";
 import type { Goal, Support } from "./scenario-rules";
@@ -27,6 +28,7 @@ type CatalogEntry = {
   records: Localized;
   summary: Localized;
   support: Record<Goal, Support>;
+  ownSupport?: Record<Goal, Support>;
 };
 
 // Single editorial directory for both languages and the home search.
@@ -40,6 +42,7 @@ const catalog: readonly CatalogEntry[] = [
   {"slug":"meta","logo":"/logos/meta.svg","categories":["social","messenger"],"keywords":["메타","meta","페이스북","facebook","messenger","Facebook","페이스북 메신저"],"name":{"ko":"메타","en":"Meta"},"records":{"ko":"페이스북 게시물, 사진, 메시지","en":"Facebook Posts, Photos, Messages"},"summary":{"ko":"페이스북 계정 삭제와 추모 계정 안내","en":"Delete or memorialize a Facebook account"},"support":{"delete":"지원","download":"조건부 지원","memorial":"지원"}},
   {"slug":"instagram","logo":"/logos/instagram.webp","categories":["social"],"keywords":["인스타그램","instagram","인스타","threads","insta"],"name":{"ko":"인스타그램","en":"Instagram"},"records":{"ko":"사진, 동영상, 댓글, 계정 정보","en":"Photos, Videos, Comments, Profile"},"summary":{"ko":"계정 삭제, 데이터 다운로드, 추모 계정 안내","en":"Download data, delete an account, or memorialize a profile"},"support":{"delete":"지원","download":"조건부 지원","memorial":"지원"}},
   {"slug":"x","logo":"/logos/x.svg","categories":["social"],"keywords":["x","트위터","twitter","엑스"],"name":{"ko":"엑스","en":"X"},"records":{"ko":"게시물, 미디어, 계정 정보","en":"Posts, Media, Account Data"},"summary":{"ko":"계정 비활성화와 삭제 절차 안내","en":"Account deactivation and deletion procedures"},"support":{"delete":"지원","download":"지원","memorial":"지원하지 않음"}},
+  ...addedCatalog as CatalogEntry[],
 ];
 
 export function getServices(locale: ServiceLocale) {
@@ -104,3 +107,8 @@ export function getDirectorySearchResults<T extends { keywords: readonly string[
 }
 
 export const DIRECTORY_BATCH_SIZE = 24;
+
+
+export function serviceSupport(service: { support: Record<Goal, Support>; ownSupport?: Record<Goal, Support> }, goal: Goal, audience: string | null) {
+  return audience === "mine" ? service.ownSupport?.[goal] ?? service.support[goal] : service.support[goal];
+}

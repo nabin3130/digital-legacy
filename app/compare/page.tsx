@@ -20,6 +20,12 @@ const companyNames: Record<string, string> = {
   NAVER: "네이버",
   Naver: "네이버",
   Kakao: "카카오",
+  "Microsoft": "마이크로소프트",
+  "TikTok": "틱톡",
+  "Snapchat": "스냅챗",
+  "Notion": "노션",
+  "DC Inside": "디시인사이드",
+
 };
 
 function getStatusText(value: string) {
@@ -175,3 +181,4 @@ export default function Compare() {
     </main>
   );
 }
+
