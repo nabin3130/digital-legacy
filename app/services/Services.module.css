@@ -117,3 +117,5 @@ a.serviceRow:hover { background: #edf3ef; color: #16201b; text-decoration: none;
   .identity img, .researchIcon { width: 28px; height: 28px; }
   .searchBox input::placeholder { font-size: 14px; }
 }
+
+.compareLink{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.compareLink:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

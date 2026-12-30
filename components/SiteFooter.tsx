@@ -24,6 +24,7 @@ export default function SiteFooter() {
           <Link href={isEnglish ? "/en/privacy" : "/privacy"}>
             {isEnglish ? "Privacy" : "개인정보처리방침"}
           </Link>
+          <Link href={isEnglish ? "/en/compare" : "/compare"}>{isEnglish ? "Policy comparison" : "정책 비교"}</Link>
           <Link href={isEnglish ? "/en/updates" : "/updates"}>
             {isEnglish ? "Policy updates" : "정책 업데이트"}
           </Link>
