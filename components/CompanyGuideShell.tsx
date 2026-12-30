@@ -1,9 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ReactNode } from "react";
 import { ChevronIcon } from "@/components/GuideIcons";
 import styles from "./CompanyGuideShell.module.css";
+
+type GuidePresentation = { overview: ReactNode; identity: ReactNode; source: ReactNode };
+const PresentationContext = createContext<GuidePresentation | null>(null);
+
+/** Server-rendered company information is placed according to the current help state. */
+export function CompanyGuidePresentation({ overview, identity, source, children }: GuidePresentation & { children: ReactNode }) {
+  return <PresentationContext.Provider value={{ overview, identity, source }}>{children}</PresentationContext.Provider>;
+}
 
 export type GuideAudience = "mine" | "deceased";
 export type GuideRoute = { id: string | number; title: string; description?: string | null };
@@ -28,7 +36,8 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
   children: ReactNode;
 }) {
   const root = useRef<HTMLElement>(null);
-  const mobileTopics = useRef<HTMLDetailsElement>(null);
+  const otherTopics = useRef<HTMLDetailsElement>(null);
+  const presentation = useContext(PresentationContext);
   const en = locale === "en";
   const groups = ["mine", "deceased"] as const;
   const showingDetail = audience !== null && selectedRouteId !== undefined &&
@@ -37,20 +46,20 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
     ? (group === "mine" ? "Plan ahead for my account" : "Manage a deceased person's account")
     : (group === "mine" ? "내 계정 미리 준비하기" : "고인의 계정 정리하기");
 
-  function focusHeading(selector: string) {
+  function focusHeading(selector: string, showBack = false) {
     requestAnimationFrame(() => {
       const heading = root.current?.querySelector<HTMLElement>(selector);
       if (!heading) return;
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
-      heading.scrollIntoView({ block: "start", behavior: "instant" });
+      (showBack ? root.current : heading)?.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
 
   function select(group: GuideAudience, id: string | number) {
     onSelectRoute(group, id);
-    if (mobileTopics.current) mobileTopics.current.open = false;
-    focusHeading("[data-guide-detail] h2, [data-guide-detail] h1");
+    if (otherTopics.current) otherTopics.current.open = false;
+    focusHeading("[data-guide-detail] h2, [data-guide-detail] h1", true);
   }
   function reset() {
     onReset();
@@ -83,9 +92,10 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
   }
 
   return (
-    <section ref={root} className={styles.shell} aria-label={en ? `${companyName} help` : `${companyName} 도움말`}>
+    <section ref={root} className={`${styles.shell} ${showingDetail ? styles.focusedShell : ""}`} aria-label={en ? `${companyName} help` : `${companyName} 도움말`}>
       {!showingDetail ? (
         <>
+          {presentation && <div className={styles.entryOverview}>{presentation.overview}</div>}
           <h2 data-guide-topics-heading tabIndex={-1} className={styles.title}>
             {en ? "What would you like help with?" : "어떤 도움이 필요하세요?"}
           </h2>
@@ -102,14 +112,13 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
           <button type="button" className={styles.back} onClick={reset}>
             ← {en ? "All help topics" : "전체 도움 항목 보기"}
           </button>
-          <div className={styles.layout}>
-            <nav className={styles.menu} aria-label={en ? "Help topics" : "도움 항목"}>{topicGroups(true)}</nav>
-            <details ref={mobileTopics} className={styles.mobileTopics}>
-              <summary>{en ? "Browse other help topics" : "다른 도움 항목 보기"}</summary>
-              <nav aria-label={en ? "Other help topics" : "다른 도움 항목"}>{topicGroups(true)}</nav>
-            </details>
-            <div className={styles.detail} data-guide-detail>{children}</div>
-          </div>
+          {presentation?.identity}
+          <div className={styles.detail} data-guide-detail>{children}</div>
+          {presentation?.source}
+          <details ref={otherTopics} className={styles.otherTopics}>
+            <summary>{en ? "Browse other help topics" : "다른 도움 항목 보기"}</summary>
+            <nav aria-label={en ? "Other help topics" : "다른 도움 항목"}>{topicGroups(true)}</nav>
+          </details>
         </>
       )}
     </section>

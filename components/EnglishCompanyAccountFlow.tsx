@@ -6,6 +6,7 @@ import GuideCompletion from "@/components/GuideCompletion";
 import CompanyGuideShell, { selectedGuideRoute } from "./CompanyGuideShell";
 import type { CompanyPolicy } from "@/lib/types";
 import { companyEnglish, type EnglishAction } from "@/lib/company-en";
+import GuideDetailSection from "./GuideDetailSection";
 import styles from "./GoogleAccountFlow.module.css";
 
 type Audience = "mine" | "deceased";
@@ -115,14 +116,7 @@ function StandardStepDetail({
 
       <div className={styles.sections}>
         {sections.map(([heading, items]) => (
-          <section key={heading}>
-            <h3>{heading}</h3>
-            <ul>
-              {items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+          <GuideDetailSection key={heading} heading={heading} items={items} />
         ))}
         {action.notes && (
           <section>
@@ -145,8 +139,6 @@ function StandardStepDetail({
         </ul>
       </section>
 
-      <GuideCompletion company={companyName} task={action.title} href={`/en/company/${companySlug}`} locale="en" />
-
       {action.link && (
         <div className={styles.actions}>
           <a
@@ -160,6 +152,9 @@ function StandardStepDetail({
           </a>
         </div>
       )}
+
+
+      <GuideCompletion company={companyName} task={action.title} href={`/en/company/${companySlug}`} locale="en" />
     </article>
   );
 }

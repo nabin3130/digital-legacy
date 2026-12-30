@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import CompanyGuideShell, { readGuideAudience, selectedGuideRoute } from "./CompanyGuideShell";
+import GuideDetailSection from "./GuideDetailSection";
 import styles from "./GoogleAccountFlow.module.css";
 
 type Audience = "mine" | "deceased";
@@ -436,14 +437,7 @@ function DetailPage({
       )}
       <div className={styles.sections}>
         {sections.map(([heading, items]) => (
-          <section key={heading}>
-            <h3>{heading}</h3>
-            <ul>
-              {items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+          <GuideDetailSection key={heading} heading={heading} items={items} />
         ))}
       </div>
       {hasRequiredDocuments && (
@@ -462,8 +456,6 @@ function DetailPage({
         </ul>
       </section>
 
-      <GuideCompletion company="Google" task={title} href="/en/company/google" locale="en" />
-
       <div className={styles.actions}>
         {secondary && (
           <a className={styles.secondary} href={secondary.href} target="_blank" rel="noopener noreferrer">
@@ -476,6 +468,9 @@ function DetailPage({
           </a>
         )}
       </div>
+
+
+      <GuideCompletion company="Google" task={title} href="/en/company/google" locale="en" />
     </article>
   );
 }

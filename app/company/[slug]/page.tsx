@@ -5,7 +5,7 @@ import type { ApplicationStep } from "@/components/ApplicationStepsView";
 import GoogleAccountFlow from "@/components/GoogleAccountFlow";
 import AppleAccountFlow from "@/components/AppleAccountFlow";
 import NaverAccountFlow from "@/components/NaverAccountFlow";
-import CompanyPolicyOverview from "@/components/CompanyPolicyOverview";
+import { CompanyGuidePage } from "@/components/CompanyPolicyOverview";
 import CompanyAccountFlow from "@/components/CompanyAccountFlow";
 import { companies } from "@/lib/data";
 import { xApplicationSteps } from "@/lib/x-guidance";
@@ -45,8 +45,9 @@ export default async function CompanyPage({
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyPolicyOverview company={companyPolicy} />
-          <GoogleAccountFlow initialAudience={initialAudience} />
+          <CompanyGuidePage company={companyPolicy}>
+            <GoogleAccountFlow initialAudience={initialAudience} />
+          </CompanyGuidePage>
         </div>
       </main>
     );
@@ -56,8 +57,9 @@ export default async function CompanyPage({
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyPolicyOverview company={companyPolicy} />
-          <AppleAccountFlow initialAudience={initialAudience} />
+          <CompanyGuidePage company={companyPolicy}>
+            <AppleAccountFlow initialAudience={initialAudience} />
+          </CompanyGuidePage>
         </div>
       </main>
     );
@@ -67,8 +69,9 @@ export default async function CompanyPage({
     return (
       <main className={styles.companyPage}>
         <div className="container">
-          <CompanyPolicyOverview company={companyPolicy} />
-          <NaverAccountFlow initialAudience={initialAudience} />
+          <CompanyGuidePage company={companyPolicy}>
+            <NaverAccountFlow initialAudience={initialAudience} />
+          </CompanyGuidePage>
         </div>
       </main>
     );
@@ -87,13 +90,14 @@ export default async function CompanyPage({
   return (
     <main className={styles.companyPage}>
       <div className="container">
-        <CompanyPolicyOverview company={companyPolicy} />
-        <CompanyAccountFlow
+        <CompanyGuidePage company={companyPolicy}>
+            <CompanyAccountFlow
           initialAudience={initialAudience}
           company={companyPolicy}
           preDeathSteps={preDeathSteps}
           postDeathSteps={postDeathSteps}
         />
+          </CompanyGuidePage>
       </div>
     </main>
   );

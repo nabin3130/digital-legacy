@@ -126,11 +126,12 @@ function StandardStepDetail({ companyName, companySlug, audience, step }: { comp
         </ul>
       </section>
 
-      <GuideCompletion company={companyName} task={step.title} href={`/company/${companySlug}`} />
-
       <div className={styles.actions}>
         <a className={styles.primary} href={step.url} target="_blank" rel="noopener noreferrer" aria-label={`${companyName} ${actionLabel} (새 창)`}>{actionLabel}</a>
       </div>
+
+
+      <GuideCompletion company={companyName} task={step.title} href={`/company/${companySlug}`} />
     </article>
   );
 }
