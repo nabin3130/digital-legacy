@@ -836,7 +836,7 @@ export function getAddedSteps(slug: string): ApplicationStep[] | undefined {
 }
 
 export const addedCatalog = entries.map(e => ({
-  slug: e.slug, logo: "/logos/" + e.slug + ".svg", categories: e.cats,
+  slug: e.slug, logo: "/logos/" + e.slug + (["microsoft", "tiktok", "dcinside"].includes(e.slug) ? ".png" : ".svg"), categories: e.cats,
   keywords: e.keywords, name: { ko: e.ko, en: e.en },
   records: { ko: e.records[0], en: e.records[1] },
   summary: { ko: e.summary[0], en: e.summary[1] },

@@ -14,11 +14,11 @@ const logos: Record<string, string> = {
   naver: "/logos/naver.svg",
   kakao: "/logos/kakao.webp",
   x: "/logos/x.svg",
-  dcinside: "/logos/dcinside.svg",
+  dcinside: "/logos/dcinside.png",
   notion: "/logos/notion.svg",
   snapchat: "/logos/snapchat.svg",
-  tiktok: "/logos/tiktok.svg",
-  microsoft: "/logos/microsoft.svg",
+  tiktok: "/logos/tiktok.png",
+  microsoft: "/logos/microsoft.png",
 };
 
 const displayNames: Record<string, string> = {
