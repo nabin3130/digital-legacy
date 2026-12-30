@@ -8,7 +8,7 @@ require.extensions['.ts'] = (module, filename) => {
   });
   module._compile(output.outputText, filename);
 };
-const { getServices, filterServices, getActiveCategories, getDirectoryServices, DIRECTORY_BATCH_SIZE } = require('../lib/service-catalog.ts');
+const { getServices, filterServices, getActiveCategories, getDirectoryServices, getDirectorySearchResults, sortDirectoryServices, DIRECTORY_BATCH_SIZE } = require('../lib/service-catalog.ts');
 
 test('both languages share one catalog, routes, logos and existing support metadata', () => {
   const ko = getServices('ko'), en = getServices('en');
@@ -63,4 +63,45 @@ test('KISO member registry remains separate from published policy guidance', () 
     assert.ok(getActiveCategories(all).some(c=>c.id==='community'));
   }
   assert.deepEqual(getDirectoryServices('ko').map(s=>[s.slug,s.availability]),getDirectoryServices('en').map(s=>[s.slug,s.availability]));
+});
+
+test('facets are based on matching services and retain counts across category selection', () => {
+  for (const locale of ['ko','en']) {
+    const entries = getDirectoryServices(locale);
+    const all = getDirectorySearchResults(entries, 'ㄴㅇㅂ');
+    assert.equal(all.total, 2);
+    assert.deepEqual(all.filtered.map(s=>s.slug), ['naver','naver-webtoon']);
+    assert.deepEqual(all.categories.map(c=>[c.id,c.count]), [['portal',1],['cloud',1],['content',1]]);
+    const content = getDirectorySearchResults(entries, 'ㄴㅇㅂ', 'content');
+    assert.equal(content.activeCategory, 'content');
+    assert.deepEqual(content.filtered.map(s=>s.slug), ['naver-webtoon']);
+    assert.deepEqual(content.categories, all.categories);
+    assert.equal(getDirectorySearchResults(entries, 'ㄴㅇㅂ', 'social').activeCategory, 'all');
+    const empty = getDirectorySearchResults(entries,'no-such-service-123');
+    assert.deepEqual([empty.total,empty.categories,empty.filtered],[0,[],[]]);
+    const published = entries.filter(s=>s.availability==='published');
+    assert.deepEqual(getDirectorySearchResults(published,'').categories.map(c=>c.id),['portal','messenger','social','cloud','devices']);
+    assert.equal(getDirectorySearchResults(entries,'').total,26);
+  }
+});
+
+test('directory sorts by localized name without modifying catalog or dropping entries', () => {
+  for (const locale of ['ko','en']) {
+    const entries=getDirectoryServices(locale);
+    const original=entries.map(s=>s.slug);
+    const sorted=sortDirectoryServices(entries,locale);
+    const collator=new Intl.Collator(locale==='ko'?'ko-KR':'en',{sensitivity:'base',numeric:true});
+    assert.equal(sorted.length,entries.length);
+    assert.deepEqual(entries.map(s=>s.slug),original);
+    assert.ok(sorted.every((s,i)=>i===0||collator.compare(sorted[i-1].name,s.name)<=0));
+    assert.deepEqual([...sorted.map(s=>s.slug)].sort(),[...original].sort());
+  }
+});
+
+test('facet counts use all 120 matches and count each service once per category', () => {
+  const entries=Array.from({length:120},(_,i)=>({slug:String(i),keywords:['test'],categories:['cloud','cloud','devices']}));
+  const result=getDirectorySearchResults(entries,'test','devices');
+  assert.equal(result.total,120);
+  assert.deepEqual(result.categories.map(c=>[c.id,c.count]),[['cloud',120],['devices',120]]);
+  assert.equal(result.filtered.slice(0,DIRECTORY_BATCH_SIZE).length,24);
 });

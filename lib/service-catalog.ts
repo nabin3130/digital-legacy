@@ -79,4 +79,28 @@ export function filterServices<T extends { keywords: readonly string[]; categori
   );
 }
 
+/** Sort a copy so the directory is easy to scan without changing the canonical catalog. */
+export function sortDirectoryServices<T extends { name: string }>(services: readonly T[], locale: ServiceLocale): T[] {
+  const collator = new Intl.Collator(locale === "ko" ? "ko-KR" : "en", { sensitivity: "base", numeric: true });
+  return [...services].sort((a, b) => collator.compare(a.name, b.name));
+}
+
+/** Facets describe all query matches, not just the currently selected category or page. */
+export function getDirectorySearchResults<T extends { keywords: readonly string[]; categories: readonly ServiceCategory[] }>(
+  services: readonly T[], query: string, category: ServiceFilter = "all",
+) {
+  const matches = filterServices(services, query);
+  const counts = new Map<ServiceCategory, number>();
+  for (const service of matches) {
+    for (const id of new Set(service.categories)) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const categories = serviceCategories.flatMap(item => {
+    const count = counts.get(item.id) ?? 0;
+    return count > 0 ? [{ ...item, count }] : [];
+  });
+  const activeCategory = category === "all" || counts.has(category) ? category : "all";
+  const filtered = activeCategory === "all" ? matches : matches.filter(service => service.categories.includes(activeCategory));
+  return { total: matches.length, categories, activeCategory, filtered };
+}
+
 export const DIRECTORY_BATCH_SIZE = 24;
