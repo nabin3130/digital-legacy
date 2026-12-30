@@ -318,3 +318,14 @@
 .start{padding:20px 0 32px}
 .start .privacyNote{margin-top:14px}
 @media(max-width:640px){.start{padding:12px 0 24px}}
+
+/* A compact research overview below the two primary paths; never shown mid-journey. */
+.policyOverview{border-top:1px solid #dce3dd;padding:22px 0 32px;text-align:center}
+.policyOverview h2{margin:0 0 14px;color:#173a30;font-size:clamp(21px,2.5vw,26px);line-height:1.35;letter-spacing:-.035em}
+.policyMetrics{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.policyMetrics>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:14px 8px;border:1px solid #d7e2da;border-radius:10px;background:#edf3ef}
+.policyMetrics dt{order:2;color:#43534b;font-size:14px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;text-wrap:balance}
+.policyMetrics dd{order:1;margin:0;color:#1f5a49;font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.policyOverviewLink{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:8px;padding:4px 10px;color:#1f5a49;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.policyOverviewLink:focus-visible{outline:2px solid #1f5a49;outline-offset:3px}
+@media(max-width:640px){.policyOverview{padding:16px 0 20px}.policyOverview h2{margin-bottom:10px;font-size:20px}.policyMetrics{gap:6px}.policyMetrics>div{padding:12px 5px;gap:5px}.policyMetrics dt{font-size:12px}.policyMetrics dd{font-size:30px}.policyOverviewLink{margin-top:4px;font-size:14px}}
