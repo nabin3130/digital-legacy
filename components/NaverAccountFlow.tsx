@@ -11,6 +11,8 @@ type Audience = "mine" | "deceased";
 type RouteId = "backup" | "delete" | "npay" | "download" | "delete-mine";
 
 const officialHelpUrl = "https://help.naver.com/service/5640/contents/17441?lang=ko";
+const contentBackupUrl = "https://help.naver.com/service/5640/contents/24093?lang=ko&osType=COMMONOS";
+const deceasedBackupUrl = "https://help.naver.com/service/5640/contents/25616?lang=ko&osType=COMMONOS";
 const withdrawalHelpUrl = "https://help.naver.com/service/5640/contents/9545?osType=COMMONOS";
 const governmentCertificateUrl = "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=97400000004";
 const commonDocuments: DocumentItem[] = [
@@ -120,10 +122,11 @@ function UnknownId({ onReset }: { onReset: () => void }) {
 }
 
 function MineDetail({ goal }: { goal: "download" | "delete" | null }) {
-  if (goal === "download") return <DetailPage eyebrow="내 네이버 계정" title="내 사진과 기록을 먼저 보관해요" intro="네이버 서비스마다 보관할 수 있는 자료와 내려받는 방법이 달라요. 중요한 기록이 있는 서비스부터 확인해 주세요." sections={[
+  if (goal === "download") return <DetailPage eyebrow="내 네이버 계정" title="내 사진과 기록을 먼저 보관해요" intro="네이버 콘텐츠 백업에서 일부 서비스의 게시글과 댓글을 파일로 저장할 수 있어요. 메일이나 마이박스 파일 등은 각 서비스의 보관 방법도 확인해 주세요." sections={[
+    ["콘텐츠 백업 신청 방법", ["네이버ID > 이력관리 > 내 활동 기록 보기 > 콘텐츠 백업 메뉴로 이동해요.", "지원되는 서비스와 콘텐츠 유형을 선택하고 연락처를 확인한 뒤 신청해요.", "생성된 파일은 생성일로부터 7일 이내에 내려받아 안전한 곳에 보관해요."]],
     ["먼저 확인할 곳", ["블로그와 카페에 남긴 게시물", "메일과 주소록", "마이박스에 저장한 사진과 파일"]],
     ["계정을 탈퇴할 예정이라면", ["필요한 자료를 먼저 저장해요.", "공개 게시물은 탈퇴 후에도 남을 수 있으므로 삭제 여부를 확인해요.", "파일이 안전하게 열리는지 확인한 뒤 다음 절차로 이동해요."]],
-  ]} note="네이버 전체 데이터를 한 번에 내려받는 방식이 아니라 서비스별 보관 방법을 확인해야 해요." />;
+  ]} note="콘텐츠 백업은 계정 소유자 본인만 신청할 수 있고 일부 서비스만 지원해요. 모든 네이버 데이터가 포함되는 것은 아니에요." link={{ label: "네이버 콘텐츠 백업 신청 안내", href: contentBackupUrl }} />;
   if (goal === "delete") return <DetailPage eyebrow="내 네이버 계정" title="내 네이버 계정을 탈퇴해요" intro="필요한 자료와 연결된 서비스를 먼저 확인한 뒤 회원 탈퇴를 진행해요." warning="탈퇴한 아이디와 삭제된 데이터는 복구할 수 없어요." sections={[
     ["탈퇴 전에 확인할 것", ["남겨둘 메일, 게시물, 사진과 파일", "네이버페이 잔액과 정기 결제 중인 서비스", "네이버 계정으로 로그인한 다른 서비스"]],
     ["진행 순서", ["필요한 자료를 먼저 저장해요.", "유료 서비스와 결제를 정리해요.", "다른 서비스의 로그인 방법을 바꾼 뒤 탈퇴해요."]],
@@ -135,7 +138,7 @@ function MineDetail({ goal }: { goal: "download" | "delete" | null }) {
 }
 
 function BackupDetail() {
-  return <DetailPage eyebrow="공개 게시물 보관" title="공개된 게시물의 백업을 요청해요" intro="로그인하지 않아도 누구나 볼 수 있는 고인의 블로그 게시물 등을 파일로 받을 수 있는지 네이버에 요청할 수 있어요." warning="메일이나 비공개 게시물처럼 로그인해야 볼 수 있는 정보는 받을 수 없어요. 고인의 아이디와 비밀번호도 제공되지 않아요." sections={[["준비할 서류", ["고인의 사망 사실을 확인할 수 있는 서류", "신청자와 고인의 가족관계를 확인할 수 있는 서류", "네이버가 요청하는 동의서"]]]} documents={commonDocuments} link={{ label: "네이버에 공개 게시물 백업 요청하기", href: officialHelpUrl }} />;
+  return <DetailPage eyebrow="공개 게시물 보관" title="공개된 게시물의 백업을 요청해요" intro="로그인하지 않아도 누구나 볼 수 있는 고인의 블로그 게시물 등을 파일로 받을 수 있는지 네이버에 요청할 수 있어요." warning="유족은 고인의 계정으로 본인용 콘텐츠 백업을 대신 신청할 수 없어요. 메일이나 비공개 게시물, 고인의 아이디와 비밀번호는 제공되지 않아요." sections={[["공개 자료 제공 요청", ["가족이 고인의 아이디를 알고 있다면 고객센터에 별도로 공개 자료 제공을 요청할 수 있어요.", "본인용 콘텐츠 백업 파일 제공과 유족의 공개 자료 요청은 별개의 절차예요."]], ["준비할 서류", ["고인의 사망 사실을 확인할 수 있는 서류", "신청자와 고인의 가족관계를 확인할 수 있는 서류", "네이버가 요청하는 동의서"]]]} documents={commonDocuments} note="공개 자료 제공 요청은 사망자 아이디 탈퇴 도움말을 통해 고객센터에 문의할 수 있어요." sourceLink={{ label: "사망한 이용자의 콘텐츠 백업 안내", href: deceasedBackupUrl }} link={{ label: "네이버에 공개 자료 제공 요청하기", href: officialHelpUrl }} />;
 }
 
 function DeleteDetail() {
@@ -154,8 +157,8 @@ function NpayDetail() {
 
 type Section = [string, string[]];
 type DocumentItem = { title: string; description: string; badge: string; href?: string };
-function DetailPage({ eyebrow, title, intro, warning, note, sections = [], documents, link, action }: { eyebrow: string; title: string; intro: string; warning?: string; note?: string; sections?: Section[]; documents?: DocumentItem[]; link?: { label: string; href: string }; action?: { label: string; onClick: () => void } }) {
-  return <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{eyebrow}</p><h2 className={styles.detailTitle}>{title}</h2><p className={styles.lead}>{intro}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{warning}</p></div>}{sections.length > 0 && <div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h3>{heading}</h3><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}</div>}{documents && <DocumentGuide documents={documents} />}{note && <p className={styles.note}>{note}</p>}{link && <section className={styles.officialHandoff}><h3>공식 사이트로 이동하면</h3><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"네이버 계정 로그인이 필요할 수 있어요."}</li><li>네이버 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}<div className={styles.actions}>{action && <button type="button" className={styles.secondary} onClick={action.onClick}>{action.label}</button>}{link && <a className={styles.primary} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>}</div><GuideCompletion company="네이버" task={title} href="/company/naver" /></article>;
+function DetailPage({ eyebrow, title, intro, warning, note, sections = [], documents, link, sourceLink, action }: { eyebrow: string; title: string; intro: string; warning?: string; note?: string; sections?: Section[]; documents?: DocumentItem[]; link?: { label: string; href: string }; sourceLink?: { label: string; href: string }; action?: { label: string; onClick: () => void } }) {
+  return <article className={`${styles.shell} ${styles.compact} ${styles.detail}`}><p className={styles.eyebrow}>{eyebrow}</p><h2 className={styles.detailTitle}>{title}</h2><p className={styles.lead}>{intro}</p>{warning && <div className={styles.warning}><strong>먼저 확인해 주세요</strong><p>{warning}</p></div>}{sections.length > 0 && <div className={styles.sections}>{sections.map(([heading, items]) => <section key={heading}><h3>{heading}</h3><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}</div>}{documents && <DocumentGuide documents={documents} />}{note && <p className={styles.note}>{note}</p>}{sourceLink && <p><a className={styles.commonDocumentsLink} href={sourceLink.href} target="_blank" rel="noopener noreferrer">{sourceLink.label} →</a></p>}{link && <section className={styles.officialHandoff}><h3>공식 사이트로 이동하면</h3><ul><li>{documents?"신청자 정보와 증빙서류 제출 화면이 열릴 수 있어요.":"네이버 계정 로그인이 필요할 수 있어요."}</li><li>네이버 정책에 따라 추가 확인 단계가 표시될 수 있어요.</li><li>이 사이트는 계정 비밀번호나 증빙서류를 받거나 저장하지 않아요.</li></ul></section>}<div className={styles.actions}>{action && <button type="button" className={styles.secondary} onClick={action.onClick}>{action.label}</button>}{link && <a className={styles.primary} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>}</div><GuideCompletion company="네이버" task={title} href="/company/naver" /></article>;
 }
 
 function DocumentGuide({ documents }: { documents: DocumentItem[] }) {

@@ -1,4 +1,4 @@
-import { CompanyPolicy } from "./types";
+import type { CompanyPolicy } from "./types";
 
 export const companies: CompanyPolicy[] = [
   {
@@ -11,7 +11,7 @@ export const companies: CompanyPolicy[] = [
     services: ["iCloud", "Photos", "Notes", "Mail", "iCloud Drive"],
     policyTitle: "유산 관리자",
     policySubtitle: "Legacy Contact",
-    policyDescription: "Apple은 사용자가 생전에 유산 관리자를 지정하고, 사망 후 접근 키와 사망 증명서를 통해 일부 계정 데이터에 접근하도록 할 수 있습니다.",
+    policyDescription: "Apple은 생전에 유산 관리자를 지정하고 사후 접근 키와 사망 증명서로 일부 데이터에 접근하도록 할 수 있습니다. 유산 관리자로 접근을 요청할 때는 본인의 Apple 계정이 필요하지 않지만, 고인의 계정 영구 삭제를 요청할 때는 필요합니다.",
     policyLink: "https://support.apple.com/ko-kr/102631",
     policyButton: "Apple 공식 정책 보기",
     philosophy: "사망 전 자기결정권과 사전 계획을 우선하는 구조입니다.",
@@ -24,13 +24,13 @@ export const companies: CompanyPolicy[] = [
     requiredDocs: ["사망증명서", "Legacy Contact Access Key 또는 법원 명령 등 법적 문서"],
     available: ["사진", "메모", "메일", "연락처", "캘린더", "메시지", "iCloud Drive", "음성 메모", "Safari 데이터"],
     unavailable: ["구매한 미디어", "구독", "결제 정보", "Keychain"],
-    limitations: ["접근 범위는 계정 및 국가별 법적 요건에 따라 달라질 수 있습니다."],
+    limitations: ["접근 범위는 계정 및 국가별 법적 요건에 따라 달라질 수 있습니다.", "유산 관리자의 접근 요청과 달리 고인의 계정 영구 삭제 요청에는 신청자 본인의 Apple 계정이 필요합니다."],
     officialLinks: [
       { label: "유산 관리자 설정 안내", url: "https://support.apple.com/ko-kr/102631" },
       { label: "고인의 애플 계정 요청 안내", url: "https://support.apple.com/ko-kr/102431" },
       { label: "데이터 다운로드·계정 삭제", url: "https://privacy.apple.com/?language=ko_KR" }
     ],
-    lastUpdated: "2026-08-22"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "google",
@@ -62,7 +62,7 @@ export const companies: CompanyPolicy[] = [
       { label: "구글 계정 삭제 안내", url: "https://support.google.com/accounts/answer/32046?hl=ko" },
       { label: "사망자 계정 요청", url: "https://support.google.com/accounts/troubleshooter/6357590?hl=ko" }
     ],
-    lastUpdated: "2026-08-22"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "meta",
@@ -74,7 +74,7 @@ export const companies: CompanyPolicy[] = [
     services: ["Facebook", "Messenger"],
     policyTitle: "추모 계정",
     policySubtitle: "Memorialized Account",
-    policyDescription: "Facebook은 사망한 사용자의 프로필을 추모 계정으로 전환하며, 생전에 지정한 유산 관리자가 제한된 범위에서 프로필을 관리할 수 있습니다.",
+    policyDescription: "Facebook은 사망 확인 후 기본 프로필만 추모 계정으로 전환할 수 있습니다. 생전에 기본 프로필의 기념 계정 관리자를 지정하거나 사후 계정 삭제를 선택할 수 있으며, 사후 삭제를 선택하면 모든 추가 프로필도 삭제됩니다.",
     policyLink: "https://www.facebook.com/help/103897939701143/?locale=ko_KR",
     policyButton: "Facebook 공식 정책 보기",
     philosophy: "계정을 삭제하지 않고 고인의 온라인 흔적을 보존하는 선택지를 제공합니다.",
@@ -85,16 +85,18 @@ export const companies: CompanyPolicy[] = [
     familyAccess: "partial",
     courtOrder: "unknown",
     requiredDocs: ["사망 사실을 확인할 수 있는 자료"],
-    available: ["기념 계정 전환", "제한된 Legacy Contact 관리"],
+    available: ["기본 프로필 기념 계정 전환", "제한된 기념 계정 관리자 권한", "생전에 허용한 경우 공유 콘텐츠 사본 다운로드"],
     unavailable: ["고인 계정으로 로그인", "비공개 메시지 열람"],
-    limitations: ["Legacy Contact의 권한은 제한적입니다."],
+    limitations: ["추가 Facebook 프로필은 기념 계정 관리자 지정 및 기념 계정 전환 대상이 아닙니다.", "사후 계정 삭제를 선택하면 기본 프로필과 모든 추가 프로필이 삭제됩니다.", "고인이 유일한 관리자인 페이지는 유효한 추모 요청 접수 시 삭제되고, 그룹은 일시 중단됩니다.", "지정 관리자는 생전에 다운로드 권한을 부여받은 경우에만 공유 콘텐츠의 사본을 내려받을 수 있습니다."],
     officialLinks: [
       { label: "페이스북 데이터 다운로드", url: "https://www.facebook.com/help/212802592074644/?locale=ko_KR" },
       { label: "페이스북 계정 삭제", url: "https://www.facebook.com/help/224562897555674/?locale=ko_KR" },
       { label: "사망자 계정 삭제 요청", url: "https://www.facebook.com/help/1518259735093203/?locale=ko_KR" },
-      { label: "추모 계정 전환 요청", url: "https://www.facebook.com/help/requestmemorialization?locale=ko_KR" }
+      { label: "추모 계정 전환 요청", url: "https://www.facebook.com/help/requestmemorialization?locale=ko_KR" },
+      { label: "기념 계정 관리자 권한", url: "https://www.facebook.com/help/1568013990080948?locale=ko_KR" },
+      { label: "기본·추가 프로필의 사후 처리", url: "https://www.facebook.com/help/103897939701143/?locale=ko_KR" }
     ],
-    lastUpdated: "2026-10-25"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "instagram",
@@ -106,7 +108,7 @@ export const companies: CompanyPolicy[] = [
     services: ["Instagram", "Instagram Direct"],
     policyTitle: "추모 계정",
     policySubtitle: "Memorialized Account",
-    policyDescription: "Instagram은 유효한 요청을 받으면 프로필을 기념 계정으로 전환합니다. 이용자는 생전에 기념 계정 관리자를 지정하거나 사후 계정 삭제를 선택할 수 있고, 직계가족은 증빙을 제출해 삭제를 요청할 수 있습니다.",
+    policyDescription: "Instagram은 유효한 요청에 따라 기념 계정으로 전환하거나 생전에 선택한 사후 삭제를 처리합니다. 지정된 기념 계정 관리자는 프로필 사진과 태그를 관리하고, 사전에 권한을 부여받은 경우 공유 콘텐츠 사본을 내려받을 수 있습니다. 직계가족도 증빙을 제출해 삭제를 요청할 수 있습니다.",
     policyLink: "https://www.facebook.com/help/instagram/264154560391256?locale=ko_KR",
     policyButton: "Instagram 공식 정책 보기",
     philosophy: "계정 보존과 오용 방지에 초점을 둡니다.",
@@ -117,17 +119,18 @@ export const companies: CompanyPolicy[] = [
     familyAccess: "no",
     courtOrder: "unknown",
     requiredDocs: ["기념 계정 요청: 부고나 기사 등 사망 증빙", "삭제 요청: 출생증명서, 사망증명서 또는 법적 권한 증빙"],
-    available: ["기념 계정 전환", "생전 기념 계정 관리자 지정", "사후 계정 삭제 선택"],
-    unavailable: ["로그인 정보", "기념 계정 관리자가 없는 프로필의 사진·댓글·공개 범위 변경"],
-    limitations: ["Facebook과 같은 절차라고 보면 안 됩니다.", "기념 계정에는 로그인할 수 없습니다.", "메뉴 위치는 계정 센터 또는 Meta 계정 설정으로 바뀔 수 있습니다."],
+    available: ["기념 계정 전환", "생전 기념 계정 관리자 지정", "사후 계정 삭제 선택", "지정 관리자의 프로필 사진·태그 관리", "사전에 허용된 공유 콘텐츠 사본 다운로드"],
+    unavailable: ["로그인 정보", "고인의 메시지 열람 및 대신 게시·메시지 발송", "기념 계정 관리자가 없는 프로필의 사진·댓글·공개 범위 변경"],
+    limitations: ["Facebook과 같은 절차라고 보면 안 됩니다.", "기념 계정 관리자는 고인의 메시지를 읽거나 대신 게시·발송할 수 없습니다.", "공유 콘텐츠 다운로드는 고인이 생전에 해당 권한을 허용한 지정 관리자에게만 제공됩니다.", "기념 계정에는 로그인할 수 없습니다.", "메뉴 위치는 계정 센터 또는 Meta 계정 설정으로 바뀔 수 있습니다."],
     officialLinks: [
       { label: "인스타그램 데이터 다운로드", url: "https://help.instagram.com/181231772500920?locale=ko_KR" },
       { label: "인스타그램 계정 삭제", url: "https://help.instagram.com/139886812848894?locale=ko_KR" },
       { label: "사망자 프로필 신고", url: "https://www.facebook.com/help/instagram/264154560391256?locale=ko_KR" },
       { label: "기념 계정 안내", url: "https://help.instagram.com/231764660354188?locale=ko_KR" },
-      { label: "기념 계정 관리자 지정", url: "https://www.facebook.com/help/instagram/1401340471077706?locale=ko_KR" }
+      { label: "기념 계정 관리자 지정", url: "https://www.facebook.com/help/instagram/1401340471077706?locale=ko_KR" },
+      { label: "기념 계정 관리자 권한 (영문)", url: "https://srt.facebook.com/help/instagram/2936528529862624/" }
     ],
-    lastUpdated: "2026-10-25"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "samsung",
@@ -152,13 +155,14 @@ export const companies: CompanyPolicy[] = [
     requiredDocs: ["접근 코드", "대한민국에서 발급한 사망진단서, 시체검안서 또는 기본증명서"],
     available: ["연락처", "통화 기록", "음성 녹음", "노트", "캘린더 일정", "리마인더"],
     unavailable: ["삼성 클라우드에 없는 휴대전화 사진·동영상", "삼성 월렛", "삼성 헬스"],
-    limitations: ["접근 코드가 없으면 요청을 승인하지 않습니다.", "사망일로부터 1년 이내에 요청해야 합니다.", "디지털 유산 데이터는 신청일부터 최대 1년까지 내려받을 수 있고, 계정은 생성 1년 뒤 삭제됩니다.", "요청과 다운로드에는 One UI 7.0 이상 갤럭시 휴대전화가 필요합니다.", "접근 코드 없이 가족을 위한 별도 계정 폐쇄 절차는 디지털 유산 사이트에서 확인되지 않았습니다."],
+    limitations: ["접근 코드가 없으면 요청을 승인하지 않습니다.", "사망일로부터 1년 이내에 요청해야 합니다.", "디지털 유산 데이터는 신청일부터 최대 1년까지 내려받을 수 있고, 계정은 생성 1년 뒤 삭제됩니다.", "요청과 다운로드에는 One UI 7.0 이상 갤럭시 휴대전화가 필요합니다.", "접근 코드 없이 가족을 위한 별도 계정 폐쇄 절차는 디지털 유산 사이트에서 확인되지 않았습니다.", "삼성 계정을 24개월 넘게 사용하지 않으면 삭제 대상이 될 수 있으며 예외 계정이 있습니다.", "삼성 클라우드는 별도 보관 기간이 없는 경우 12개월 넘게 사용하지 않은 서비스·콘텐츠가 30일 전 통지 후 삭제될 수 있습니다(유료 서비스 제외). 기기 백업이 1년 이상 없었던 경우에도 해당 백업이 삭제될 수 있습니다."],
     officialLinks: [
       { label: "삼성 디지털 유산", url: "https://digital-legacy.samsung.com/" },
       { label: "삼성 계정 관리", url: "https://account.samsung.com/" },
-      { label: "삼성 고객지원", url: "https://www.samsung.com/sec/support/" }
+      { label: "삼성 고객지원", url: "https://www.samsung.com/sec/support/" },
+      { label: "삼성 서비스 약관 (2026년 10월 28일 공지)", url: "https://policies.account.samsung.com/terms?appKey=j5p7ll8g33&applicationRegion=kor&language=kor&type=TC" }
     ],
-    lastUpdated: "2026-10-25"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "naver",
@@ -169,7 +173,7 @@ export const companies: CompanyPolicy[] = [
     summary: "계정 정보와 비공개 이용 정보는 원칙적으로 이전하지 않으며 공개 게시물 백업을 지원할 수 있습니다.",
     services: ["블로그", "카페", "밴드", "클립", "메일", "MYBOX"],
     policyTitle: "디지털 유산 정책",
-    policyDescription: "네이버는 고인의 개인정보와 비공개 이용 정보를 가족에게 이전하지 않는 것을 원칙으로 하며, 공개 게시물 백업이나 계정 탈퇴 등은 별도 확인 절차를 거칩니다.",
+    policyDescription: "네이버는 일부 서비스의 게시글과 댓글을 본인이 직접 백업할 수 있도록 지원합니다. 유족은 이 콘텐츠 백업 기능을 대신 신청할 수 없지만, 고인의 아이디를 알고 있다면 공개 자료 제공이나 계정 탈퇴를 별도로 요청할 수 있습니다.",
     policyLink: "https://help.naver.com/service/5640/contents/17441?lang=ko",
     policyButton: "네이버 공식 정책 보기",
     philosophy: "개인 계정의 일신전속성과 개인정보 보호를 강하게 우선합니다.",
@@ -180,15 +184,18 @@ export const companies: CompanyPolicy[] = [
     familyAccess: "no",
     courtOrder: "unknown",
     requiredDocs: ["가족관계 증명", "동의 또는 요청 서류"],
-    available: ["공개 게시물 백업 요청"],
-    unavailable: ["아이디·비밀번호", "메일 등 비공개 이용 정보"],
-    limitations: ["가족이 고인의 아이디를 알고 있는 경우에만 탈퇴, 공개 자료 백업, 상속 가능한 Npay 잔액 조회를 도와줍니다.", "주민등록번호 뒤 7자리를 가리지 않은 서류는 파기되고 다시 접수해야 합니다.", "영문 도움말 주소로 열어도 현재 본문은 한국어입니다."],
+    available: ["본인의 일부 서비스 콘텐츠 통합 백업", "유족의 공개 게시물 백업 요청"],
+    unavailable: ["아이디·비밀번호", "메일 등 비공개 이용 정보", "유족의 고인 계정 콘텐츠 통합 백업 대리 신청"],
+    limitations: ["본인이 신청한 콘텐츠 백업 파일은 생성일로부터 7일간 내려받을 수 있으며 일부 서비스만 지원합니다.", "유족은 본인용 콘텐츠 백업 기능을 대신 사용할 수 없고, 별도 공개 자료 제공 절차를 이용해야 합니다.", "가족이 고인의 아이디를 알고 있는 경우에만 탈퇴, 공개 자료 백업, 상속 가능한 Npay 잔액 조회를 도와줍니다.", "주민등록번호 뒤 7자리를 가리지 않은 서류는 파기되고 다시 접수해야 합니다.", "영문 도움말 주소로 열어도 현재 본문은 한국어입니다."],
     officialLinks: [
       { label: "네이버 회원 탈퇴 안내", url: "https://help.naver.com/service/5640/contents/9545?osType=COMMONOS" },
       { label: "사망자 아이디 탈퇴 요청", url: "https://help.naver.com/service/5640/contents/17441?lang=ko&osType=COMMONOS" },
-      { label: "네이버페이 고객센터", url: "https://help.pay.naver.com/" }
+      { label: "네이버페이 고객센터", url: "https://help.pay.naver.com/" },
+      { label: "본인 콘텐츠 백업 신청 방법", url: "https://help.naver.com/service/5640/contents/24093?lang=ko&osType=COMMONOS" },
+      { label: "사망한 이용자의 콘텐츠 백업", url: "https://help.naver.com/service/5640/contents/25616?lang=ko&osType=COMMONOS" },
+      { label: "유족의 사망자 데이터 요청 방법", url: "https://help.naver.com/service/5640/contents/25617?lang=ko&osType=COMMONOS" }
     ],
-    lastUpdated: "2026-10-25"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "kakao",
@@ -209,10 +216,10 @@ export const companies: CompanyPolicy[] = [
     dataDownload: "partial",
     familyAccess: "no",
     courtOrder: "unknown",
-    requiredDocs: ["대리인 신청: 사망 증빙", "직계가족 신청: 고인 계정 탈퇴 처리 요청서, 통신사 증빙, 사망이 적힌 가족관계증명서, 신청인 신분증"],
+    requiredDocs: ["대리인 신청: 사망 증빙", "직계가족 신청: 고인 계정 탈퇴 처리 요청서, 통신사 증빙, 사망이 적힌 가족관계증명서, 신청인 신분증 사본", "환불을 원하는 경우에만 통장 사본"],
     available: ["카카오톡 추모 프로필", "약관과 법령에 따른 금전 채권 환불", "서비스가 정한 범위의 공개 게시물 백업"],
     unavailable: ["계정 접속권", "카카오톡 대화 내용"],
-    limitations: ["대리인 전환만으로는 금전 채권 환불과 카카오계정 탈퇴가 되지 않습니다.", "이미 탈퇴해 (알 수 없음)인 계정은 추모 프로필로 바꿀 수 없습니다.", "생전에 추모 프로필 전환을 제한해 두면 사후 신청으로도 전환되지 않습니다.", "추모 프로필 공식 도움말의 영문 페이지는 확인되지 않았고, 본문은 한국어입니다."],
+    limitations: ["대리인 전환만으로는 금전 채권 환불과 카카오계정 탈퇴가 되지 않습니다.", "직계가족이 환불도 원하는 경우 통장 사본을 함께 제출하고, 요청서에서 서류 마스킹 기준을 확인해야 합니다.", "이미 탈퇴해 (알 수 없음)인 계정은 추모 프로필로 바꿀 수 없습니다.", "생전에 추모 프로필 전환을 제한해 두면 사후 신청으로도 전환되지 않습니다.", "추모 프로필 공식 도움말의 영문 페이지는 확인되지 않았고, 본문은 한국어입니다."],
     officialLinks: [
       { label: "카카오 디지털 유산 정책", url: "https://cs.kakao.com/helps_html/1073206088?locale=ko" },
       { label: "추모 프로필 안내", url: "https://cs.kakao.com/helps_html/1073209595?locale=ko" },
@@ -220,7 +227,7 @@ export const companies: CompanyPolicy[] = [
       { label: "생전 추모 프로필 설정", url: "https://cs.kakao.com/helps_html/1073209599?locale=ko" },
       { label: "사망자 카카오계정 탈퇴", url: "https://cs.kakao.com/helps_html/1073209974?locale=ko" }
     ],
-    lastUpdated: "2026-10-25"
+    lastUpdated: "2026-12-28"
   },
   {
     id: "x",
@@ -233,7 +240,7 @@ export const companies: CompanyPolicy[] = [
     policyTitle: "사망자 계정 비활성화 요청",
     policySubtitle: "Deceased User Account Deactivation",
     policyDescription: "X는 확인된 직계가족이나 고인의 유산을 처리할 권한이 있는 사람의 요청을 검토해 사망자의 계정을 비활성화합니다. 로그인 정보는 제공하지 않습니다.",
-    policyLink: "https://help.x.com/en/rules-and-policies/contact-x-about-a-deceased-family-members-account",
+    policyLink: "https://help.x.com/ko/rules-and-policies/contact-x-about-a-deceased-family-members-account",
     policyButton: "X 공식 정책 보기",
     philosophy: "계정 접근 권한을 이전하지 않고, 신청자의 권한과 사망 사실을 확인한 뒤 계정을 비활성화하는 방식입니다.",
     preDeathPlanning: "no",
@@ -251,6 +258,6 @@ export const companies: CompanyPolicy[] = [
       { label: "X 계정 비활성화 안내", url: "https://help.x.com/en/managing-your-account/how-to-deactivate-x-account" },
       { label: "사망자 계정 비활성화 요청", url: "https://help.x.com/en/forms/account-access/deactivate-or-close-account/deactivate-account-for-deceased" }
     ],
-    lastUpdated: "2026-08-22"
+    lastUpdated: "2026-12-28"
   }
 ];

@@ -279,6 +279,7 @@ function Detail({ route }: { route: RouteId }) {
           [
             "Required information & documents",
             [
+              "Your own Apple Account (create one if you do not have one). Unlike a Legacy Contact access request, a permanent deletion request requires an Apple Account.",
               "Deceased person’s Apple Account information (email / phone number).",
               "Official government-issued death certificate.",
               "Documents proving your relationship or legal estate authority.",
