@@ -1,9 +1,8 @@
 "use client";
 
-import { FormEvent, useMemo } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { filterServices, getDirectoryServices, getServices, serviceSupport } from "@/lib/service-catalog";
-import { useRouter } from "next/navigation";
+import { filterServices, getServices, serviceSupport } from "@/lib/service-catalog";
 import styles from "@/app/Home.module.css";
 import {
   goalsByAudience,
@@ -20,10 +19,8 @@ import { ChevronIcon, GoalIcon, SearchIcon } from "@/components/GuideIcons";
 import { useCompositionSearch } from "@/components/useCompositionSearch";
 import HomeWizardStage from "@/components/HomeWizardStage";
 import { useHomeJourney } from "@/components/useHomeJourney";
-import { companyJourneyHref } from "@/lib/home-journey";
 
 const services = getServices("en");
-const directoryServices = getDirectoryServices("en");
 
 const audiences = [
   {
@@ -83,11 +80,8 @@ const unsureResults = [
 ];
 
 export default function EnglishHomePage() {
-  const router = useRouter();
   const { audience, goal, showSafeGuide, step, scrollOnChange, chooseAudience: selectAudience, chooseGoal: selectGoal, openSafeGuide, goBack, resetJourney } = useHomeJourney(true);
-  const quickSearch = useCompositionSearch();
   const serviceSearch = useCompositionSearch();
-  const quickQuery = quickSearch.query;
   const serviceQuery = serviceSearch.query;
   const setServiceQuery = serviceSearch.reset;
   function chooseAudience(next: Audience) { setServiceQuery(""); selectAudience(next); }
@@ -112,19 +106,6 @@ export default function EnglishHomePage() {
       : available;
   }, [filtered, goal, audience]);
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (quickSearch.isComposing()) return;
-    const q = quickQuery.trim().toLowerCase();
-    if (!q) {
-      router.push("/en/services");
-      return;
-    }
-    const matches = filterServices(directoryServices, q);
-    if (matches.length === 1 && matches[0].availability === "published") router.push(companyJourneyHref(matches[0].slug, null, null, true));
-    else router.push(`/en/services?q=${encodeURIComponent(quickQuery)}`);
-  }
-
   function reset() { resetJourney(); clearAllProgress(); }
 
 
@@ -135,7 +116,7 @@ export default function EnglishHomePage() {
       <HomeWizardStage step={step} scrollOnChange={scrollOnChange}>
       {step === "audience" && <section className={styles.start}>
         <div className={styles.narrow}>
-          <h2 className={styles.entryHeading}>What would you like help with?</h2>
+          <h2 className="visually-hidden">Start here</h2>
           <div className={styles.entryPaths}>
             {audiences.filter(o => o.id !== "unsure").map(o => (
               <button type="button" key={o.id} onClick={() => chooseAudience(o.id)}>
@@ -147,7 +128,7 @@ export default function EnglishHomePage() {
               </button>
             ))}
           </div>
-          <button type="button" className={styles.unsureLink} onClick={() => chooseAudience("unsure")}>I don’t know where to start <ChevronIcon /></button>
+          
           
           <p className={styles.privacyNote}>Your progress is saved only on this device. No personal data or documents are collected.</p>
         </div>
@@ -303,19 +284,7 @@ export default function EnglishHomePage() {
         </div>
       </section>}
       </HomeWizardStage>
-<section className={styles.homeDirectorySearch}><div className={styles.narrow}><form className={`${styles.quickSearch} ${styles.heroSearch}`} onSubmit={submit}>
-              <label htmlFor="quick-company">Search companies or services</label>
-              <div>
-                <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
-                <input id="quick-company" type="search" enterKeyHint="search" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
-                <button type="submit">Search</button>
-              </div>
-            </form><div className={`${styles.popularServices}`} aria-label="Popular services">
-              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
-                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
-              ))}
-              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
-            </div></div></section>
+
       {step === "audience" && <ProgressSummary locale="en" />}
 
       {(audience || goal) && (
