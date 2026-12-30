@@ -189,3 +189,16 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Mobile header: keep the language switch visible and independent of the collapsible menu. */
+.header .nav > .language-menu{position:relative;flex:none}
+@media(max-width:760px){
+  .header .nav{min-height:60px;gap:8px}
+  .header .brand{display:inline-flex;align-items:center;min-height:44px}
+  .header .mobile-menu-trigger{min-width:44px;min-height:44px;padding:0 10px;font-size:14px}
+  .header .nav > .language-menu{position:relative;top:auto;right:auto;margin:0}
+  .header .navlinks.open{max-height:calc(100dvh - 60px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+  .header .navlinks.open > a{min-height:48px;font-size:16px}
+  .header .language-dropdown{right:0;max-width:calc(100vw - 28px)}
+  .footer-links{flex-wrap:wrap;gap:4px 16px}
+}

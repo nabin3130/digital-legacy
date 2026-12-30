@@ -28,6 +28,7 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
   children: ReactNode;
 }) {
   const root = useRef<HTMLElement>(null);
+  const mobileTopics = useRef<HTMLDetailsElement>(null);
   const en = locale === "en";
   const groups = ["mine", "deceased"] as const;
   const showingDetail = audience !== null && selectedRouteId !== undefined &&
@@ -48,6 +49,7 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
 
   function select(group: GuideAudience, id: string | number) {
     onSelectRoute(group, id);
+    if (mobileTopics.current) mobileTopics.current.open = false;
     focusHeading("[data-guide-detail] h2, [data-guide-detail] h1");
   }
   function reset() {
@@ -102,6 +104,10 @@ export default function CompanyGuideShell({ companyName, locale = "ko", audience
           </button>
           <div className={styles.layout}>
             <nav className={styles.menu} aria-label={en ? "Help topics" : "도움 항목"}>{topicGroups(true)}</nav>
+            <details ref={mobileTopics} className={styles.mobileTopics}>
+              <summary>{en ? "Browse other help topics" : "다른 도움 항목 보기"}</summary>
+              <nav aria-label={en ? "Other help topics" : "다른 도움 항목"}>{topicGroups(true)}</nav>
+            </details>
             <div className={styles.detail} data-guide-detail>{children}</div>
           </div>
         </>

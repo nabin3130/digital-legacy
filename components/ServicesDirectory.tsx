@@ -87,7 +87,7 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
             <label htmlFor="directory-search">{t.searchLabel}</label>
             <div className={styles.searchBox}>
               <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
-              <input id="directory-search" ref={inputRef} type="search" {...search.inputProps}
+              <input id="directory-search" ref={inputRef} type="search" enterKeyHint="search" {...search.inputProps}
                 placeholder={t.placeholder} />
               {search.inputProps.value && <button type="button" className={styles.clearSearch}
                 aria-label={t.clear} onClick={clearSearch}>×</button>}

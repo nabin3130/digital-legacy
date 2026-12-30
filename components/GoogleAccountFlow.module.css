@@ -22,3 +22,23 @@
 .documentGuide>h3{margin:0;font-size:21px;letter-spacing:-.03em}
 .shell.compact .choices{margin-top:22px}
 @media(max-width:720px){.page{padding:18px 0 28px}.shell .detailTitle{font-size:25px}.sections section{padding:22px 0}}
+
+/* Touch-friendly detail guidance: official links and warnings must stay readable. */
+@media(max-width:720px){
+  .shell .lead{font-size:16px;line-height:1.65}
+  .warning,.note,.aside,.officialHandoff{padding:16px;margin-top:24px}
+  .warning p,.note,.aside p,.officialHandoff li,.sections li{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+  .warning strong{font-size:16px}
+  .choices .choice{min-height:56px;padding:16px 10px}
+  .choice strong{font-size:17px;line-height:1.4}
+  .choice small{font-size:15px;line-height:1.55}
+  .actions{gap:10px;margin-top:24px}
+  .primary,.secondary{min-height:48px;padding:12px 14px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .commonDocumentsLink,.aside a,.nextActions a,.documentBadge[href]{display:inline-flex;align-items:center;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+  .nextActions a{justify-content:center;text-align:center;font-size:15px}
+  .documentItem{padding:14px 8px;gap:10px}
+  .documentItem p{font-size:15px;line-height:1.6}
+  .checklistOption{min-height:48px;max-width:100%;font-size:15px}
+  .completionResult{padding:16px;gap:10px}
+  .checklistHelp{font-size:14px}
+}

@@ -265,3 +265,37 @@
 .start .privacyNote{text-align:center;margin-top:10px}
 @media(max-width:900px){.hero{padding:36px 0 30px}.heroGrid{grid-template-columns:1fr;gap:0}.hero .lightCanvas{display:none}.heroSearch{max-width:none}}
 @media(max-width:640px){.hero{padding:28px 0 20px}.hero h1,.hero .heroTitle{font-size:clamp(26px,7vw,32px);max-width:none;text-wrap:pretty}.heroSoft{display:none}.hero .heroContent>p:not(.kicker){font-size:14px;line-height:1.55;margin-top:10px}.heroSearch{margin-top:18px}.popularServices{gap:0 12px;margin-top:8px}.popularServices a{font-size:12px}.start{padding:22px 0 32px}.entryHeading{text-align:left;font-size:22px;margin-bottom:12px}.entryPaths{grid-template-columns:1fr;gap:9px}.entryPaths button{min-height:76px;padding:12px 16px}.entryPaths strong{font-size:18px}.entryPaths small{font-size:13px}.start .privacyNote{text-align:left}.unsureLink{margin-top:8px}}
+
+/* Phase 4: prioritize search and the two primary paths on small touch screens. */
+.mobilePopular{display:none}
+.quickSearch input,.serviceSearch input{font-size:16px;min-width:0;min-height:44px}
+.quickSearch button,.savedBar button{min-width:44px;flex:none}
+.serviceSearch:focus-within{outline:2px solid #1f5a49;outline-offset:3px}
+.entryPaths button>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .hero{padding:18px 0 12px}
+  .hero .kicker{margin-bottom:6px}
+  .hero h1,.hero .heroTitle{font-size:clamp(25px,6.8vw,31px);line-height:1.23}
+  .hero .heroContent>p:not(.kicker){font-size:15px;line-height:1.55;margin-top:9px}
+  .heroSearch{margin-top:14px}
+  .heroSearch>div{min-height:50px;padding:0 9px;gap:6px}
+  .heroSearch button{padding:0 6px}
+  .desktopPopular{display:none}
+  .mobilePopular{display:flex;margin-top:10px;gap:0 12px}
+  .mobilePopular a{font-size:14px}
+  .narrow{width:min(calc(100% - 28px),920px)}
+  .start{padding:14px 0 24px}
+  .entryHeading{font-size:22px;margin-bottom:9px}
+  .entryPaths button{min-height:68px;padding:10px 12px;gap:8px}
+  .entryPaths strong{font-size:17px}
+  .entryPaths small{font-size:14px;line-height:1.45}
+  .unsureLink{text-align:left;justify-content:flex-start;margin:5px 0 0;padding:0 2px}
+  .serviceSearch{margin-top:18px}
+  .serviceList{padding:16px 14px 40px}
+  .serviceRow{padding:12px 4px}
+  .serviceRow:hover{padding-left:4px}
+  .serviceRow small{font-size:14px}
+  .savedBar{bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px;flex-wrap:wrap}
+  .home:has(.savedBar){padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){.hero h1,.hero .heroTitle{font-size:25px}.entryHeading{font-size:20px}.heroSearch input::placeholder{font-size:14px}}

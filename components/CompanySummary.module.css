@@ -11,3 +11,14 @@
 .trustMeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:#53665d;font-size:12px}.trustMeta a{color:#276557;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
 .roleNote{max-width:650px;margin:4px 0 0;color:#53665d;font-size:12px;line-height:1.6}
 @media(max-width:720px){.companyPage{padding:16px 0 40px}.summary{padding-bottom:16px}.content{grid-template-columns:1fr;gap:10px}.identity img{width:36px;height:36px}.identity h1{font-size:29px}.services{padding:0}.description{font-size:14px;margin-top:10px}.breadcrumb{margin-bottom:12px}}
+
+@media(max-width:720px){
+  .breadcrumb a,.trustMeta a{display:inline-flex;align-items:center;min-height:44px}
+  .breadcrumb{margin-bottom:6px;line-height:1.5}
+  .summary{padding-bottom:14px}
+  .description{font-size:15px;line-height:1.65}
+  .roleNote{font-size:13px;line-height:1.6}
+  .trustMeta{font-size:13px;gap:0 10px}
+  .services li{font-size:14px}
+  .identity>div{min-width:0;overflow-wrap:anywhere}
+}

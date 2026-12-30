@@ -144,11 +144,11 @@ export default function EnglishHomePage() {
               <label htmlFor="quick-company">Search companies or services</label>
               <div>
                 <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
-                <input id="quick-company" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
+                <input id="quick-company" type="search" enterKeyHint="search" {...quickSearch.inputProps} placeholder="e.g. Google, Apple" />
                 <button type="submit">Search</button>
               </div>
             </form>
-            <div className={styles.popularServices} aria-label="Popular services">
+            <div className={`${styles.popularServices} ${step === "audience" ? styles.desktopPopular : ""}`} aria-label="Popular services">
               {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
                 <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
               ))}
@@ -181,6 +181,12 @@ export default function EnglishHomePage() {
             ))}
           </div>
           <button type="button" className={styles.unsureLink} onClick={() => chooseAudience("unsure")}>I don’t know where to start <ChevronIcon /></button>
+          <div className={`${styles.popularServices} ${styles.mobilePopular}`} aria-label="Popular services">
+              {services.filter(s => ["kakao", "naver", "google", "apple", "instagram"].includes(s.slug)).map(s => (
+                <Link key={s.slug} href={companyJourneyHref(s.slug, null, null, true)}><img src={s.logo} alt="" />{s.name}</Link>
+              ))}
+              <Link href="/en/services">All services <span aria-hidden="true">→</span></Link>
+            </div>
           <p className={styles.privacyNote}>Your progress is saved only on this device. No personal data or documents are collected.</p>
         </div>
       </section>}
@@ -278,7 +284,7 @@ export default function EnglishHomePage() {
               <span className={styles.searchIcon} aria-hidden="true"><SearchIcon /></span>
               <span className="visually-hidden">Search companies and services</span>
               <input
-                {...serviceSearch.inputProps}
+                type="search" enterKeyHint="search" {...serviceSearch.inputProps}
                 placeholder="Search companies and services"
                 aria-describedby="service-search-status"
               />

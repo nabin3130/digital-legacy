@@ -89,3 +89,18 @@
   .cardAction svg { width: 18px; height: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .serviceCard { transition: none; } }
+
+/* Mobile catalog: compact search, readable category/chip labels and generous targets. */
+@media(max-width:640px){
+  .page{padding:20px 14px 60px}
+  .heading{padding-bottom:14px}
+  .heading p{font-size:15px}
+  .searchArea{margin-top:14px}
+  .filters{gap:8px;padding-bottom:12px}
+  .filters button{min-width:44px;min-height:44px;font-size:14px;padding:6px 12px}
+  .cardText small{font-size:14px;line-height:1.55}
+  .categoryText{font-size:13px}
+  .serviceCard{min-width:0}
+  .moreButton,.empty button{width:100%;min-height:48px}
+}
+@media(max-width:360px){.serviceCard{grid-template-columns:30px minmax(0,1fr) 18px;gap:8px;padding:12px 10px}.serviceCard img{width:30px;height:30px}.searchBox input::placeholder{font-size:14px}}

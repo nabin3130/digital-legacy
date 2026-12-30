@@ -37,7 +37,7 @@ export default function SiteHeader() {
     };
   }, []);
 
-  const close = () => setMenuOpen(false);
+  const close = () => { setMenuOpen(false); setLanguageOpen(false); };
   const homePath = prefix || "/";
   const servicesPath = `${prefix}/services`;
   const preparePath = `${prefix}/prepare`;
@@ -49,7 +49,7 @@ export default function SiteHeader() {
     </a>
     <header className="header">
       <div className="container nav">
-        <Link className="brand" href={prefix || "/"} aria-label={isEnglish ? "LOGOUT home" : "로그아웃 홈"}>
+        <Link className="brand" href={prefix || "/"} onClick={close} aria-label={isEnglish ? "LOGOUT home" : "로그아웃 홈"}>
           {isEnglish ? "LOGOUT" : "로그아웃"}
           <span className="cursor">_</span>
         </Link>
@@ -59,7 +59,7 @@ export default function SiteHeader() {
           aria-expanded={menuOpen}
           aria-controls="site-navigation"
           aria-label={menuOpen ? (isEnglish ? "Close menu" : "메뉴 닫기") : isEnglish ? "Open menu" : "메뉴 열기"}
-          onClick={() => setMenuOpen((v) => !v)}
+          onClick={() => { setLanguageOpen(false); setMenuOpen((v) => !v); }}
         >
           {menuOpen ? (isEnglish ? "Close" : "닫기") : isEnglish ? "Menu" : "메뉴"}
         </button>
@@ -76,6 +76,8 @@ export default function SiteHeader() {
           <Link href="/guides" onClick={close} aria-current={pathname === "/guides" || pathname.startsWith("/guides/") ? "page" : undefined}>
             {isEnglish ? "Guides (한국어)" : "가이드"}
           </Link>
+
+        </nav>
           <div className="language-menu" ref={languageRef}>
             <button
               className="language-trigger"
@@ -85,7 +87,7 @@ export default function SiteHeader() {
               aria-controls="language-menu"
               aria-label={isEnglish ? "Choose language" : "언어 선택"}
               aria-expanded={languageOpen}
-              onClick={() => setLanguageOpen((v) => !v)}
+              onClick={() => { setMenuOpen(false); setLanguageOpen((v) => !v); }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
@@ -103,7 +105,6 @@ export default function SiteHeader() {
               </div>
             )}
           </div>
-        </nav>
       </div>
     </header>
     </>
