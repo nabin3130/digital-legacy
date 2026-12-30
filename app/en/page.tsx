@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo } from "react";
 import Link from "next/link";
-import { filterServices, getServices } from "@/lib/service-catalog";
+import { filterServices, getDirectoryServices, getServices } from "@/lib/service-catalog";
 import { useRouter } from "next/navigation";
 import styles from "@/app/Home.module.css";
 import {
@@ -23,6 +23,7 @@ import { useHomeJourney } from "@/components/useHomeJourney";
 import { companyJourneyHref } from "@/lib/home-journey";
 
 const services = getServices("en");
+const directoryServices = getDirectoryServices("en");
 
 const audiences = [
   {
@@ -119,8 +120,8 @@ export default function EnglishHomePage() {
       router.push("/en/services");
       return;
     }
-    const matches = filterServices(services, q);
-    if (matches.length === 1) router.push(companyJourneyHref(matches[0].slug, null, null, true));
+    const matches = filterServices(directoryServices, q);
+    if (matches.length === 1 && matches[0].availability === "published") router.push(companyJourneyHref(matches[0].slug, null, null, true));
     else router.push(`/en/services?q=${encodeURIComponent(quickQuery)}`);
   }
 

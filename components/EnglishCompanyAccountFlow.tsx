@@ -77,7 +77,7 @@ export default function EnglishCompanyAccountFlow({
         onReset={() => navigate(null)}
         onSelectRoute={(next, id) => navigate(next, String(id))}
       >
-        {audience && selectedAction && <StandardStepDetail companyName={displayName} audience={audience} action={selectedAction} />}
+        {audience && selectedAction && <StandardStepDetail companyName={displayName} companySlug={company.slug} audience={audience} action={selectedAction} />}
       </CompanyGuideShell>
     </div>
   );
@@ -85,10 +85,12 @@ export default function EnglishCompanyAccountFlow({
 
 function StandardStepDetail({
   companyName,
+  companySlug,
   audience,
   action,
 }: {
   companyName: string;
+  companySlug: string;
   audience: Audience;
   action: EnglishAction;
 }) {
@@ -143,7 +145,7 @@ function StandardStepDetail({
         </ul>
       </section>
 
-      <GuideCompletion company={companyName} task={action.title} href={`/en/company/${companyName.toLowerCase()}`} locale="en" />
+      <GuideCompletion company={companyName} task={action.title} href={`/en/company/${companySlug}`} locale="en" />
 
       {action.link && (
         <div className={styles.actions}>

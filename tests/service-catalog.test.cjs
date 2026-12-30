@@ -8,7 +8,7 @@ require.extensions['.ts'] = (module, filename) => {
   });
   module._compile(output.outputText, filename);
 };
-const { getServices, filterServices, getActiveCategories, DIRECTORY_BATCH_SIZE } = require('../lib/service-catalog.ts');
+const { getServices, filterServices, getActiveCategories, getDirectoryServices, DIRECTORY_BATCH_SIZE } = require('../lib/service-catalog.ts');
 
 test('both languages share one catalog, routes, logos and existing support metadata', () => {
   const ko = getServices('ko'), en = getServices('en');
@@ -42,4 +42,25 @@ test('catalog filters beyond first batch and does not duplicate multi-category e
   assert.equal(results.slice(0,DIRECTORY_BATCH_SIZE).length,24);
   assert.equal(new Set(results.map(s=>s.slug)).size,120);
   assert.deepEqual(filterServices(entries,'service 119','cloud').map(s=>s.slug),['119']);
+});
+
+test('KISO member registry remains separate from published policy guidance', () => {
+  const { kisoMembers, KISO_MEMBER_SOURCE } = require('../lib/kiso-members.ts');
+  assert.equal(kisoMembers.length,20);
+  assert.equal(new Set(kisoMembers.map(s=>s.slug)).size,20);
+  assert.equal(KISO_MEMBER_SOURCE,'https://www.kiso.or.kr/introduce/members');
+  for(const locale of ['ko','en']){
+    const all=getDirectoryServices(locale);
+    assert.equal(all.length,26);
+    assert.equal(all.filter(s=>s.availability==='published').length,8);
+    assert.equal(all.filter(s=>s.availability==='research').length,18);
+    assert.equal(new Set(all.map(s=>s.slug)).size,26);
+    assert.ok(all.filter(s=>s.availability==='research').every(s=>s.website.startsWith('https://')&&!('support' in s)));
+    for(const [query,slug] of [['당근','daangn'],['ㄷㄱ','daangn'],['SLR Club','slrclub'],['오늘의유머','todayhumor'],['daum','daum']]){
+      assert.ok(filterServices(all,query).some(s=>s.slug===slug&&s.availability==='research'));
+      assert.ok(!filterServices(getServices(locale),query).some(s=>s.slug===slug));
+    }
+    assert.ok(getActiveCategories(all).some(c=>c.id==='community'));
+  }
+  assert.deepEqual(getDirectoryServices('ko').map(s=>[s.slug,s.availability]),getDirectoryServices('en').map(s=>[s.slug,s.availability]));
 });

@@ -104,3 +104,36 @@
   .moreButton,.empty button{width:100%;min-height:48px}
 }
 @media(max-width:360px){.serviceCard{grid-template-columns:30px minmax(0,1fr) 18px;gap:8px;padding:12px 10px}.serviceCard img{width:30px;height:30px}.searchBox input::placeholder{font-size:14px}}
+
+/* Dense but touch-friendly service rows. */
+.page{padding:26px 24px 48px}
+.heading{padding-bottom:12px}
+.heading h1{font-size:clamp(27px,3.4vw,38px);margin-bottom:6px}
+.searchArea{margin-top:12px}
+.filters{padding-bottom:12px}
+.resultCount{margin:10px 0 8px}
+.list{gap:8px}
+.serviceCard{padding:12px 14px;min-height:84px;gap:10px;border-radius:9px}
+.cardText{gap:3px}
+.cardText small{font-size:14px}
+.empty{padding:24px 10px}
+.moreRow{margin-top:14px}
+@media(max-width:640px){
+  .page{padding:16px 14px 36px}
+  .heading h1{font-size:28px}
+  .serviceCard{padding:10px 12px;min-height:76px;gap:8px}
+  .cardText small{line-height:1.5}
+}
+@media(max-width:360px){.serviceCard{padding:10px;gap:8px}}
+
+.resultBar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.researchToggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#53615a;cursor:pointer}
+.researchToggle input{width:18px;height:18px;accent-color:#1f5a49}
+.researchCard{background:#f8faf8;border-style:dashed}
+.researchCard:hover{background:#f8faf8;border-color:#d2dcd5}
+.researchIcon{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#e7eee9;color:#53615a;font-weight:700}
+.researchLink{display:inline-flex;align-items:center;min-height:44px;color:#20594a;font-size:13px;text-underline-offset:3px;text-decoration:underline;white-space:normal;text-align:right}
+.researchNote{margin:12px 0 0;color:#53615a;font-size:14px;line-height:1.6}
+.researchNote a{display:inline-flex;align-items:center;min-height:44px;color:#20594a;text-decoration:underline}
+@media(max-width:640px){.researchCard{grid-template-columns:36px minmax(0,1fr) auto}.researchLink{max-width:94px}.researchToggle{font-size:13px}.researchIcon{width:34px;height:34px}}
+@media(max-width:360px){.researchCard{grid-template-columns:30px minmax(0,1fr) auto}.researchIcon{width:30px;height:30px}}

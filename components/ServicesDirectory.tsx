@@ -6,15 +6,16 @@ import { Suspense, useMemo, useRef, useState } from "react";
 import { ChevronIcon, SearchIcon } from "@/components/GuideIcons";
 import { useCompositionSearch } from "@/components/useCompositionSearch";
 import {
-  DIRECTORY_BATCH_SIZE, filterServices, getActiveCategories, getServices,
-  serviceCategories, type ServiceFilter, type ServiceLocale,
+  DIRECTORY_BATCH_SIZE, filterServices, getActiveCategories, getDirectoryServices,
+  type ServiceFilter, type ServiceLocale,
 } from "@/lib/service-catalog";
+import { KISO_MEMBER_SOURCE } from "@/lib/kiso-members";
 import styles from "@/app/services/Services.module.css";
 
 const copy = {
   ko: {
-    title: "서비스별 디지털 유산 안내",
-    description: "회사나 서비스 이름을 검색하거나 분야별로 정리 방법을 찾아보세요.",
+    title: "회사별 안내",
+    description: "회사 또는 서비스 이름으로 필요한 안내를 찾아보세요.",
     searchLabel: "회사 또는 서비스 검색",
     placeholder: "예: 카카오톡, 네이버, 아이클라우드",
     filterLabel: "서비스 분야",
@@ -25,12 +26,17 @@ const copy = {
     reset: "전체 서비스 보기",
     action: "안내 보기",
     more: "서비스 더 보기",
-    count: (n: number) => `${n}개 안내`,
+    count: (n: number) => `${n}개 서비스`,
+    research: "정책 조사 중",
+    researchToggle: "조사 중인 서비스 포함",
+    researchHelp: "사후 처리 정책을 아직 확인하지 못한 KISO 회원사입니다.",
+    source: "KISO 회원사 명단",
+    website: "공식 홈페이지",
     remaining: (n: number) => `${n}개 더 보기`,
   },
   en: {
-    title: "Digital legacy guides by service",
-    description: "Search by company or service, or browse by category to find the right guide.",
+    title: "Company guides",
+    description: "Find the guide you need by company or service name.",
     searchLabel: "Search companies or services",
     placeholder: "e.g. KakaoTalk, Naver, iCloud",
     filterLabel: "Service categories",
@@ -41,7 +47,12 @@ const copy = {
     reset: "View all services",
     action: "View guide",
     more: "Show more services",
-    count: (n: number) => `${n} ${n === 1 ? "guide" : "guides"}`,
+    count: (n: number) => `${n} ${n === 1 ? "service" : "services"}`,
+    research: "Policy under review",
+    researchToggle: "Include services under review",
+    researchHelp: "KISO members whose digital legacy procedures have not yet been verified.",
+    source: "KISO member list",
+    website: "Official website",
     remaining: (n: number) => `Show ${n} more`,
   },
 };
@@ -52,10 +63,13 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
   const inputRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState<ServiceFilter>("all");
   const [pagination, setPagination] = useState({ query: "", category: "all" as ServiceFilter, limit: DIRECTORY_BATCH_SIZE });
-  const services = useMemo(() => getServices(locale), [locale]);
-  const categories = getActiveCategories();
-  const filtered = useMemo(() => filterServices(services, search.query, category), [services, search.query, category]);
-  const limit = pagination.query === search.query && pagination.category === category
+  const [showResearch, setShowResearch] = useState(false);
+  const services = useMemo(() => getDirectoryServices(locale), [locale]);
+  const searchable = useMemo(() => showResearch || search.query.trim() ? services : services.filter(item => item.availability === "published"), [showResearch, search.query, services]);
+  const categories = getActiveCategories(searchable);
+  const activeCategory = category === "all" || categories.some(item => item.id === category) ? category : "all";
+  const filtered = useMemo(() => filterServices(searchable, search.query, activeCategory), [searchable, search.query, activeCategory]);
+  const limit = pagination.query === search.query && pagination.category === activeCategory
     ? pagination.limit : DIRECTORY_BATCH_SIZE;
   const visible = filtered.slice(0, limit);
 
@@ -68,6 +82,7 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
   function resetFilters() {
     search.reset("");
     setCategory("all");
+    setShowResearch(false);
     setPagination({ query: "", category: "all", limit: DIRECTORY_BATCH_SIZE });
     inputRef.current?.focus();
   }
@@ -95,30 +110,40 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
           </div>
         </header>
         <div className={styles.filters} role="group" aria-label={t.filterLabel}>
-          <button type="button" aria-pressed={category === "all"} onClick={() => chooseCategory("all")}>{t.all}</button>
+          <button type="button" aria-pressed={activeCategory === "all"} onClick={() => chooseCategory("all")}>{t.all}</button>
           {categories.map(item => (
-            <button type="button" key={item.id} aria-pressed={category === item.id}
+            <button type="button" key={item.id} aria-pressed={activeCategory === item.id}
               onClick={() => chooseCategory(item.id)}>{item.label[locale]}</button>
           ))}
         </div>
-        <p className={styles.resultCount} aria-live="polite" aria-atomic="true">{t.count(filtered.length)}</p>
+        <div className={styles.resultBar}>
+          <p className={styles.resultCount} aria-live="polite" aria-atomic="true">{t.count(filtered.length)}</p>
+          {!search.query.trim() && <label className={styles.researchToggle}>
+            <input type="checkbox" checked={showResearch} onChange={e => { setShowResearch(e.target.checked); setCategory("all"); setPagination({ query: search.query, category: "all", limit: DIRECTORY_BATCH_SIZE }); }} />
+            {t.researchToggle}
+          </label>}
+        </div>
 
         <div className={styles.list}>
-          {visible.map(service => (
-            <Link href={`${locale === "en" ? "/en" : ""}/company/${service.slug}`} key={service.slug}
-              className={styles.serviceCard}>
+          {visible.map(service => service.availability === "published" ? (
+            <Link href={`${locale === "en" ? "/en" : ""}/company/${service.slug}`} key={service.slug} className={styles.serviceCard}>
               <img src={service.logo} alt="" width={40} height={40} />
               <span className={styles.cardText}>
                 <strong>{service.name}</strong>
                 <small>{service.summary}</small>
-                <span className={styles.categoryText}>
-                  {service.categories.map(id => serviceCategories.find(c => c.id === id)?.label[locale]).join(" · ")}
-                </span>
               </span>
               <span className={styles.cardAction}>{t.action}<ChevronIcon /></span>
             </Link>
+          ) : (
+            <article key={service.slug} className={`${styles.serviceCard} ${styles.researchCard}`}>
+              <span className={styles.researchIcon} aria-hidden="true">{service.name.slice(0, 1)}</span>
+              <span className={styles.cardText}><strong>{service.name}</strong><small>{t.research}</small></span>
+              <a className={styles.researchLink} href={service.website} target="_blank" rel="noopener noreferrer">{t.website} ↗</a>
+            </article>
           ))}
+
         </div>
+        {filtered.some(item => item.availability === "research") && <p className={styles.researchNote}>{t.researchHelp} <a href={KISO_MEMBER_SOURCE} target="_blank" rel="noopener noreferrer">{t.source} ↗</a></p>}
         {!filtered.length && (
           <div className={styles.empty}>
             <strong>{t.emptyTitle}</strong>
@@ -130,7 +155,7 @@ function DirectoryContent({ locale, initialQuery }: { locale: ServiceLocale; ini
           <div className={styles.moreRow}>
             <button type="button" className={styles.moreButton}
               aria-label={t.more}
-              onClick={() => setPagination({ query: search.query, category, limit: limit + DIRECTORY_BATCH_SIZE })}>
+              onClick={() => setPagination({ query: search.query, category: activeCategory, limit: limit + DIRECTORY_BATCH_SIZE })}>
               {t.remaining(Math.min(DIRECTORY_BATCH_SIZE, filtered.length - visible.length))}
             </button>
           </div>

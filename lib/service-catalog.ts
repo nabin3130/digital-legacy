@@ -1,4 +1,5 @@
 import { matchesServiceQuery } from "./hangul-search";
+import { kisoMembers } from "./kiso-members";
 import type { Goal, Support } from "./scenario-rules";
 
 export type ServiceLocale = "ko" | "en";
@@ -31,7 +32,7 @@ type CatalogEntry = {
 // Single editorial directory for both languages and the home search.
 // Categories are browsing tags, not claims of policy support. Keep policy data unchanged.
 const catalog: readonly CatalogEntry[] = [
-  {"slug":"kakao","logo":"/logos/kakao.webp","categories":["messenger"],"keywords":["카카오","kakao","카카오톡","kakaotalk","daum","Kakao Talk"],"name":{"ko":"카카오","en":"Kakao"},"records":{"ko":"카카오톡과 카카오 서비스","en":"KakaoTalk and Kakao services"},"summary":{"ko":"계정 해지, 데이터 요청, 추모 프로필 안내","en":"Account deletion, data request, and memorial profile guide"},"support":{"delete":"지원","download":"조건부 지원","memorial":"지원"}},
+  {"slug":"kakao","logo":"/logos/kakao.webp","categories":["messenger"],"keywords":["카카오","kakao","카카오톡","kakaotalk","Kakao Talk"],"name":{"ko":"카카오","en":"Kakao"},"records":{"ko":"카카오톡과 카카오 서비스","en":"KakaoTalk and Kakao services"},"summary":{"ko":"계정 해지, 데이터 요청, 추모 프로필 안내","en":"Account deletion, data request, and memorial profile guide"},"support":{"delete":"지원","download":"조건부 지원","memorial":"지원"}},
   {"slug":"naver","logo":"/logos/naver.svg","categories":["portal","cloud"],"keywords":["네이버","naver","블로그","mybox","blog","마이박스","네이버 메일","Naver Mail"],"name":{"ko":"네이버","en":"Naver"},"records":{"ko":"블로그, 메일, 마이박스","en":"Blog, Mail, MYBOX"},"summary":{"ko":"회원 탈퇴와 데이터 백업 절차 안내","en":"Delete an account or request a copy of public content"},"support":{"delete":"지원","download":"조건부 지원","memorial":"지원하지 않음"}},
   {"slug":"samsung","logo":"/logos/samsung.svg","categories":["devices","cloud"],"keywords":["삼성","samsung","갤럭시","galaxy","cloud","삼성 클라우드","Samsung Cloud"],"name":{"ko":"삼성","en":"Samsung"},"records":{"ko":"삼성 클라우드, 연락처, 노트","en":"Samsung Cloud, Contacts, Notes"},"summary":{"ko":"삼성 계정과 기기 데이터 정리 안내","en":"Manage a Samsung Account and data stored on Galaxy devices"},"support":{"delete":"확인 필요","download":"조건부 지원","memorial":"지원하지 않음"}},
   {"slug":"google","logo":"/logos/google.svg","categories":["portal","cloud"],"keywords":["구글","google","지메일","gmail","유튜브","youtube","Google Photos","Google Drive","구글 포토","구글 드라이브","YouTube"],"name":{"ko":"구글","en":"Google"},"records":{"ko":"구글 포토, 지메일, 드라이브","en":"Google Photos, Gmail, Drive"},"summary":{"ko":"계정 삭제, 데이터 다운로드, 사후 계정 관리","en":"Download data, delete an account, or plan with Inactive Account Manager"},"support":{"delete":"지원","download":"조건부 지원","memorial":"지원하지 않음"}},
@@ -50,8 +51,23 @@ export function getServices(locale: ServiceLocale) {
   }));
 }
 
-export function getActiveCategories() {
-  return serviceCategories.filter(category => catalog.some(service => service.categories.includes(category.id)));
+export function getActiveCategories(services: readonly { categories: readonly ServiceCategory[] }[] = catalog) {
+  return serviceCategories.filter(category => services.some(service => service.categories.includes(category.id)));
+}
+
+/** Research entries don't enter the guided workflow until an official guide is verified. */
+export function getDirectoryServices(locale: ServiceLocale) {
+  const published = getServices(locale).map(service => ({ ...service, availability: "published" as const }));
+  const known = new Set(published.map(service => service.slug));
+  const pending = kisoMembers.filter(member => !known.has(member.slug)).map(member => ({
+    slug: member.slug,
+    name: member.name[locale],
+    categories: [member.category],
+    keywords: member.keywords,
+    availability: "research" as const,
+    website: member.website,
+  }));
+  return [...published, ...pending];
 }
 
 export function filterServices<T extends { keywords: readonly string[]; categories: readonly ServiceCategory[] }>(
